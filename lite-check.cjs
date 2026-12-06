@@ -33,6 +33,7 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
   await test('generation works without save APIs and persists the book in the original Lite storage key',async()=>{
     await s.get('new-book').onclick();raw=JSON.parse(s.store.get(key)).files[0];assert(raw);assert.equal(s.store.get('information-translator.books'),'original app fixture');assert.equal(s.choices().length,1);
     s.get('input').value='持久化兼容测试：𠮷 English 123\n第二行';await s.get('encode').onclick();cipher=s.get('output').value;assert(/^[0-9A-Za-z]+$/.test(cipher));
+    assert(!s.get('view-result').disabled,'Mobile result shortcut remains available after encryption');
   });
   const restored=page(s.store);await restored.ready();
   await test('reload restores old-format records without another file import and lets users choose manually',async()=>{
