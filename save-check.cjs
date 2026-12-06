@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync(__dirname+'/'+(process.argv[2]||'source.html'),'utf8');
 const app=[...source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)][1][1];
-function setup(){
+function setup(userAgent=''){
   const elements=new Map(),timers=new Map(),events=[],writes=[],downloads=[],blobs=new Map();let sequence=0;
   function element(id=''){
     const classes=new Set();return {id,value:'',textContent:'',className:'',disabled:false,dataset:{},files:[],
@@ -13,7 +13,7 @@ function setup(){
   get('copy-toast').classList.add('hidden');
   const document={getElementById:get,createElement:()=>element(),querySelectorAll:()=>[...elements.values()],addEventListener(){},body:{append(){}},execCommand:()=>false};
   const window={addEventListener(){}};
-  const navigator={clipboard:{writeText:async text=>writes.push(text)}};
+  const navigator={userAgent,clipboard:{writeText:async text=>writes.push(text)}};
   const file={id:'test-book',name:'测试本',seed:'fixture'};
   const book={id:file.id,export:async()=>JSON.stringify(file),destroy(){},encode:async()=> 'CIPHER',decode:async()=> '解密后的文字'};
   const API={supported:()=>true,isMessage:async text=>text==='CIPHER',Book:{create:async()=>book,restore:async()=>book,readFile:async raw=>JSON.parse(raw)}};
@@ -78,7 +78,7 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     const s=setup();s.get('output').value='text';s.navigator.share=async()=>{};s.navigator.canShare=()=>{throw Error('unsupported type');};await s.get('download-text').onclick();assert(s.get('share-file').classList.contains('hidden'));s.get('save-download').onclick();assert.equal(s.downloads.length,1);
   });
   await test('file-reader fallback imports a book without File.text support',async()=>{
-    const s=setup();s.get('book-file').files=[{size:100,fixture:JSON.stringify({id:'test-book',name:'测试本',seed:'fixture'})}];s.get('book-file').onchange();await new Promise(setImmediate);assert.equal(s.get('book-selected-name').textContent,'测试本');assert.match(s.get('status').textContent,/已载入/);
+    const s=setup();s.get('book-file').files=[{size:100,fixture:JSON.stringify({id:'test-book',name:'测试本',seed:'fixture'})}];s.get('book-file').onchange();await new Promise(setImmediate);assert.equal(s.get('book-selected-name').textContent,'测试本');assert.match(s.get('status').textContent,/密码本已导入/);
   });
   await test('write failures abort the stream and do not report successful saving',async()=>{
     const s=setup();s.get('output').value='text';let aborted=false;
@@ -129,6 +129,24 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
   });
   await test('book save state never leaks into subsequent text saving',async()=>{
     const s=setup();await s.get('new-book').onclick();await s.get('export-book').onclick();s.get('cancel-save').onclick();s.get('output').value='text';await s.get('download-text').onclick();assert.equal(s.get('save-title').textContent,'保存文本');s.get('save-name').value='新文本';s.get('save-download').onclick();assert.equal(s.downloads[0].name,'新文本.txt');assert.equal(s.downloads[0].blob.type,'text/plain');assert.equal(await s.downloads[0].blob.text(),'text');
+  });
+  await test('Android download uses a recognizable text file and leaves alternatives open',async()=>{
+    const s=setup('Mozilla/5.0 (Linux; Android 14)');
+    await s.get('new-book').onclick();await s.get('export-book').onclick();s.get('save-download').onclick();
+    assert(s.get('save-dialog').open);assert.equal(s.downloads[0].name,'测试本.itbook.txt');
+    assert.equal(s.downloads[0].blob.type,'text/plain');assert.equal(JSON.parse(await s.downloads[0].blob.text()).seed,'fixture');
+  });
+  await test('an Android WebView can move an existing book to another browser when file operations are blocked',async()=>{
+    const s=setup('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0');
+    await s.get('new-book').onclick();s.window.showSaveFilePicker=async()=>({});
+    await s.get('export-book').onclick();assert(s.get('save-dialog').open);assert.match(s.get('save-description').textContent,/微信/);
+    s.navigator.clipboard.writeText=async()=>{throw Error('denied');};
+    await s.get('copy-book-data').onclick();
+    const raw=s.get('export-book-data').value;assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,0);
+    s.get('cancel-save').onclick();assert.equal(s.get('export-book-data').value,'');
+    const t=setup();t.get('paste-book').onclick();t.get('paste-book-data').value=raw;await t.get('paste-book-confirm').onclick();
+    assert.equal(t.get('book-selected-name').textContent,'测试本');assert(!t.get('paste-book-dialog').open);assert.equal(t.get('paste-book-data').value,'');
+    t.get('paste-book').onclick();t.get('paste-book-data').value='broken';await t.get('paste-book-confirm').onclick();assert(t.get('paste-book-dialog').open);assert.match(t.get('paste-book-note').textContent,/无效/);
   });
 
   const html=source;

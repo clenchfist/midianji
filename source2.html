@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="密电机 Lite，精简字母数字密文，密码本保存在当前浏览器">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/STZxM+Q4hVwcEEQPqGvKXHboDdaaE0o9HLdHwU3wHc=' 'sha256-AbO6HmHlFyUYdrwa9ymhPY0kd2/Q/3XN3wPT2gJ5rDI='; style-src 'sha256-Sc+EUfuF4E0OEI/zIi0iBkSYDLGuiElUTEptsWJlv5Y='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/STZxM+Q4hVwcEEQPqGvKXHboDdaaE0o9HLdHwU3wHc=' 'sha256-J+OKoQKlC878Evwv+U35qktwkITrqYlp+LF8/U9DPN4='; style-src 'sha256-MjdQEa2mg7wp4cf1g57uuVL/nUYKkEcZQ0v1dza+tXk='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
 <title>密电机 Lite</title><style>:root{color-scheme:light;--ink:#2b3844;--muted:#707d89;--line:#d3dae1;--accent:#506982;font-family:"SimSun","宋体","Songti SC",STSong,serif;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;background:#f2f4f6;color:var(--ink);font-size:15px;line-height:1.5}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.43}button,input,textarea,summary{outline-offset:3px}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #7992a9}.hidden{display:none!important}
 .app{width:min(100%,1368px);height:100dvh;min-height:520px;margin:0 auto;padding:12px 24px 8px;display:flex;flex-direction:column;gap:12px}.header{display:flex;align-items:center;flex:none;height:30px}.identity{display:flex;align-items:center;gap:14px}.app-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:#587088;background:#dfe7ef;font-size:24px;line-height:1}h1{font-size:21px;font-weight:600;margin:0}.credentials{flex:none;background:#f1efeb;border:1px solid #d8d1c7;border-radius:10px;padding:8px 16px 12px}.credential-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}.field-heading{font-size:17px;font-weight:600;color:#43596f}.book-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}.book-picker{position:relative;flex:0 1 auto;width:280px;max-width:100%;min-width:0}.book-select{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:34px;padding:3px 12px;border:1px solid #bccaD8;background:#fbfcfe;border-radius:6px;color:var(--ink);font-size:15px;text-align:left}.book-select #book-selected-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.book-caret{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;color:#677a8c;line-height:0}.book-caret svg{display:block;width:18px;height:18px}.book-select[aria-expanded=true] .book-caret{transform:rotate(180deg)}.book-list{position:absolute;z-index:20;top:calc(100% + 5px);left:0;width:max(100%,280px);max-width:calc(100vw - 64px);max-height:260px;overflow:auto;border:1px solid #bccad8;background:#fff;border-radius:7px;padding:5px;box-shadow:0 6px 20px #27303e18}.book-item{display:flex;align-items:center;gap:8px;border-radius:4px;padding:3px 5px}.book-item:hover{background:#f5f7fa}.book-item.is-current{background:#edf2f8}.book-choice{flex:1;min-width:0;background:transparent;border:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 5px;font-size:15px;color:var(--ink)}.book-remove{flex-shrink:0;border:1px solid #a5635c;border-radius:4px;background:#a5635c;color:#fff;padding:3px 9px;font-size:14px}.book-remove:hover{background:#8f514a}.book-actions{display:flex;gap:8px;flex:none}.book-actions .button{height:34px;padding:3px 12px}.book-actions #new-book{width:144px;background:#506982;border-color:#506982;color:#fff}.book-actions #import-book{width:116px;background:#e2ece6;border-color:#c1d3c9;color:#3f5d4d}.book-actions #rename-book{width:88px;background:#e9e5ef;border-color:#d3c9de;color:#665778}
@@ -43,13 +43,16 @@ dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overfl
 @media(min-width:761px){.credentials{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px}.credential-heading{display:contents}.credential-heading .field-heading{grid-column:1;grid-row:1}.credential-heading #legacy-open,.credential-heading #book-storage,.credential-heading #book-status{grid-column:2;grid-row:2;justify-self:end}.book-row{grid-column:2;grid-row:1;min-width:0}.rename-row{grid-column:1/-1}.credentials:has(#book-status:not(:empty)) .credential-heading #legacy-open:not(.hidden){grid-column:1;justify-self:start}}
 @media(max-width:760px){.book-picker{flex-basis:100%}.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:50px;padding:4px 0 12px}.panel{min-height:354px}.panel textarea{height:240px}.heading-meta{gap:8px}.panel .button.icon:before{display:none}.credential-heading #book-status{flex:1;text-align:right}}
 @media(pointer:coarse){.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:58px;padding:4px 0 10px}}
+.credential-heading #paste-book{flex:none;padding:0 3px;font-size:14px;color:#506982}
+#paste-book-data,#export-book-data{height:122px;width:100%;margin-top:10px;padding:7px 9px;resize:vertical;border:1px solid var(--line);border-radius:5px;line-height:1.5}
+@media(min-width:761px){.credential-heading #paste-book{grid-column:1;grid-row:2;justify-self:start}}
 </style></head><body>
 <main class="app">
 <header class="header"><div class="identity"><span class="app-icon" aria-hidden="true">⇄</span><h1>密电机 <span class="lite-badge">Lite</span></h1></div></header>
 <noscript><p class="notice">请允许此文件运行 JavaScript，才能使用加密功能</p></noscript>
 <p id="compat" class="notice hidden" role="alert">当前环境不支持此工具，请用新版 Safari、Edge、Chrome 或 Firefox 打开</p>
 <section class="credentials" aria-labelledby="book-heading">
-<div class="credential-heading"><span class="field-heading" id="book-heading">当前密码本</span><span class="storage-state" id="book-storage"></span><span class="local-status" id="book-status" aria-hidden="true"></span></div>
+<div class="credential-heading"><span class="field-heading" id="book-heading">当前密码本</span><span class="storage-state" id="book-storage"></span><span class="local-status" id="book-status" aria-hidden="true"></span><button class="text-button" id="paste-book" type="button">粘贴导入</button></div>
 <div class="book-row"><div class="book-picker" id="book-picker">
 <button class="book-select" id="book-select" type="button" aria-labelledby="book-heading book-selected-name" aria-expanded="false" aria-controls="book-list" disabled><span id="book-selected-name">尚未选择密码本</span><span class="book-caret" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 <div class="book-list hidden" id="book-list" role="group" aria-label="密码本列表"></div></div>
@@ -73,7 +76,13 @@ dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overfl
   </div></details>
 <footer>离线运行<span>内容只在本机处理</span></footer>
 </main>
-<dialog id="save-dialog" aria-labelledby="save-title" aria-describedby="save-description"><h2 id="save-title">保存文本</h2><p id="save-description"></p><label class="save-label" for="save-name">文件名</label><input class="save-name" id="save-name" maxlength="120" autocomplete="off"><div class="dialog-actions"><button class="button neutral" id="cancel-save" type="button">取消</button><button class="button hidden" id="share-file" type="button">选择保存方式</button><button class="button primary" id="save-download" type="button">下载文件</button></div></dialog>
+<dialog id="save-dialog" aria-labelledby="save-title" aria-describedby="save-description">
+  <h2 id="save-title">保存文本</h2><p id="save-description" role="status" aria-live="polite"></p>
+  <label class="save-label" for="save-name">文件名</label><input class="save-name" id="save-name" maxlength="120" autocomplete="off">
+  <textarea id="export-book-data" class="hidden" readonly spellcheck="false" autocomplete="off" aria-label="密码本内容"></textarea>
+  <div class="dialog-actions"><button class="button neutral" id="cancel-save" type="button">取消</button><button class="button hidden" id="copy-book-data" type="button">复制密码本内容</button><button class="button hidden" id="share-file" type="button">选择保存方式</button><button class="button primary" id="save-download" type="button">下载文件</button></div>
+</dialog>
+<dialog id="paste-book-dialog" aria-labelledby="paste-book-title"><h2 id="paste-book-title">粘贴导入密码本</h2><p id="paste-book-note" role="status" aria-live="polite">粘贴从原浏览器复制的密码本内容</p><textarea id="paste-book-data" aria-label="密码本内容" spellcheck="false" autocomplete="off" maxlength="8192"></textarea><div class="dialog-actions"><button class="button neutral" id="paste-book-cancel" type="button">取消</button><button class="button primary" id="paste-book-confirm" type="button">导入密码本</button></div></dialog>
 <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">删除记录</h2><p id="delete-description"></p><div class="dialog-actions"><button class="button" id="cancel-delete" type="button">取消</button><button class="button danger" id="confirm-delete" type="button">删除</button></div></dialog>
 <script id="translator-core">'use strict';
 /* fflate 0.8.2, bundled synchronous compression only
@@ -275,6 +284,10 @@ const InformationTranslator=(()=>{
 </script><script id="translator-app">'use strict';
 (()=>{
   const $=id=>document.getElementById(id),API=InformationTranslator,STORAGE_KEY='information-translator.books2';
+  const android=/Android/i.test(navigator.userAgent||''),wechat=/MicroMessenger/i.test(navigator.userAgent||'');
+  const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const macSafari=/Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent||'')&&!appleMobile;
   let records=[],activeId='',cached=null,busy=false,lastAction='encode',pendingDeleteId='',copyToastTimer=0,savingFile=false,pendingFile=null;
   const active=()=>records.find(record=>record.id===activeId);
 
@@ -297,7 +310,7 @@ const InformationTranslator=(()=>{
   function copied(){clearTimeout(copyToastTimer);$('copy-toast').classList.remove('hidden');copyToastTimer=setTimeout(()=>$('copy-toast').classList.add('hidden'),1000);}
   function dropCache(){cached?.destroy();cached=null;}
   function buttons(){
-    for(const id of ['new-book','import-book'])$(id).disabled=busy||!API.supported();
+    for(const id of ['new-book','import-book','paste-book'])$(id).disabled=busy||savingFile||!API.supported();
     $('book-select').disabled=busy||!records.length;
     for(const id of ['export-book','rename-book'])$(id).disabled=busy||!active()||(id==='export-book'&&savingFile);
     for(const button of $('book-list').querySelectorAll('button'))button.disabled=busy;
@@ -379,14 +392,35 @@ const InformationTranslator=(()=>{
   document.addEventListener('click',event=>{if(!$('book-picker').contains(event.target))closeBookMenu();});
   $('book-picker').addEventListener('focusout',event=>{if(event.relatedTarget&&!$('book-picker').contains(event.relatedTarget))closeBookMenu();});
   $('import-book').onclick=()=>$('book-file').click();
+  async function importBookText(raw){
+    const parsed=await API.Book.readFile(raw),existing=records.find(item=>item.id===parsed.id);
+    if(existing&&existing.seed!==parsed.seed)throw new Error('密码本编号发生冲突，请核对文件');
+    if(!existing){
+      if(records.length>=200)throw new Error('当前浏览器已保存较多密码本，请换一个浏览器导入');
+      records.push({id:parsed.id,name:parsed.name,seed:parsed.seed,raw:JSON.stringify(parsed,null,2)});
+    }
+    await selectBook(parsed.id);clearResult();status('密码本已导入','success');
+  }
   $('book-file').onchange=()=>{
     const file=$('book-file').files?.[0];$('book-file').value='';if(!file)return;
     return task('正在导入密码本',async()=>{
       if(file.size>8192)throw new Error('所选文件不是有效的密码本，请选择导出的 .itbook 文件');
-      const parsed=await API.Book.readFile(await readBookFile(file)),existing=records.find(item=>item.id===parsed.id);
-      if(existing&&existing.seed!==parsed.seed)throw new Error('密码本编号发生冲突，请核对文件');
-      if(!existing){if(records.length>=200)throw new Error('当前浏览器已保存较多密码本，请换一个浏览器导入');records.push({id:parsed.id,name:parsed.name,seed:parsed.seed,raw:JSON.stringify(parsed,null,2)});}
-      await selectBook(parsed.id);clearResult();status('已载入「'+active().name+'」，可以直接加密和解密','success');
+      await importBookText(await readBookFile(file));
+    });
+  };
+  $('paste-book').onclick=()=>{
+    if(busy||savingFile)return;
+    $('paste-book-data').value='';$('paste-book-note').textContent='粘贴从原浏览器复制的密码本内容';
+    $('paste-book-dialog').showModal();$('paste-book-data').focus();
+  };
+  $('paste-book-cancel').onclick=()=>{if(!busy)$('paste-book-dialog').close();};
+  $('paste-book-dialog').onclose=()=>{$('paste-book-data').value='';$('paste-book').focus();};
+  $('paste-book-confirm').onclick=()=>{
+    const raw=$('paste-book-data').value.trim();
+    if(!raw||raw.length>8192){$('paste-book-note').textContent='请粘贴完整的密码本内容';return;}
+    return task('正在导入密码本',async()=>{
+      try{await importBookText(raw);$('paste-book-dialog').close();}
+      catch{$('paste-book-note').textContent='密码本内容无效，请重新复制完整内容';}
     });
   };
   $('export-book').onclick=()=>{
@@ -449,28 +483,60 @@ const InformationTranslator=(()=>{
   function saveFilename(){
     const value=$('save-name').value.trim();
     if(!value||/[<>:"/\\|?*\u0000-\u001F]/.test(value))throw new Error('请填写有效的文件名');
-    return value.toLowerCase().endsWith(pendingFile.extension)?value:value+pendingFile.extension;
+    const name=pendingFile.extension==='.itbook'?value.replace(/(\.itbook)\.txt$/i,'$1'):value;
+    return name.toLowerCase().endsWith(pendingFile.extension)?name:name+pendingFile.extension;
   }
   function shareableFile(data,name){
     try{if(typeof File!=='function'||typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return null;const file=new File([data.text],name,{type:data.type});return navigator.canShare({files:[file]})?file:null;}catch{return null;}
   }
+  function fileForSystemShare(data,name){
+    const asText=()=>shareableFile({...data,type:'text/plain'},name+'.txt');
+    const isBook=data.extension==='.itbook';
+    return (isBook&&appleMobile?asText():null)||shareableFile(data,name)||(isBook?asText():null);
+  }
   function openFileSave(data){
     pendingFile=data;$('save-title').textContent=data.title;$('save-name').value=data.name;
-    const canShare=!!shareableFile(data,data.name);
+    const canShare=!!fileForSystemShare(data,data.name),isBook=data.extension==='.itbook';
     $('share-file').classList.toggle('hidden',!canShare);
-    $('save-description').textContent=canShare?'可选择系统保存方式，或下载到浏览器指定的位置':'保存位置由浏览器的下载设置决定';
+    $('copy-book-data').classList.toggle('hidden',!isBook);
+    $('save-download').textContent=isBook&&(android||appleMobile||wechat)?'下载兼容文件':'下载文件';
+    $('save-description').textContent=isBook&&wechat?'微信可能拦截下载；可复制密码本内容，在系统浏览器打开密电机 Lite，点「粘贴导入」后再导出':
+      isBook&&macSafari?'在 Safari → 设置 → 通用，将「文件下载位置」设为「每次下载时询问」或选定文件夹':
+      isBook&&appleMobile?'通过系统菜单选「存储到文件」可选择文件夹；下载目录可在 Safari 设置里调整':
+      canShare?'可选择系统保存方式，或下载到浏览器指定的位置':'保存位置由浏览器的下载设置决定';
     $('save-dialog').showModal();$('save-name').focus();$('save-name').select();
   }
   $('cancel-save').onclick=()=>$('save-dialog').close();
-  $('save-dialog').onclose=()=>{const origin=pendingFile?.origin;pendingFile=null;if(origin)$(origin).focus();};
+  $('save-dialog').onclose=()=>{
+    const origin=pendingFile?.origin;pendingFile=null;
+    $('export-book-data').value='';$('export-book-data').classList.add('hidden');
+    if(origin)$(origin).focus();
+  };
+  $('copy-book-data').onclick=async()=>{
+    const data=pendingFile;
+    if(data?.extension!=='.itbook'||savingFile)return;
+    try{
+      await navigator.clipboard.writeText(data.text);
+      if(pendingFile===data)$('save-description').textContent='已复制，请直接粘贴到系统浏览器的密电机 Lite，避免发到聊天；导入后请清除剪贴板记录';
+    }catch{
+      if(pendingFile!==data)return;
+      const field=$('export-book-data');field.value=data.text;field.classList.remove('hidden');field.focus();field.select();
+      $('save-description').textContent='浏览器不允许直接复制，请长按密码本内容并选择复制';
+    }
+  };
   $('save-download').onclick=()=>{
     if(!pendingFile||savingFile)return;
-    try{download(pendingFile.text,saveFilename(),pendingFile.type);$('save-dialog').close();status('已请求下载，请在浏览器的下载列表中查看');}
+    try{
+      const data=pendingFile,name=saveFilename(),compatible=data.extension==='.itbook'&&(android||appleMobile||wechat);
+      download(data.text,compatible?name+'.txt':name,compatible?'text/plain':data.type);
+      if(compatible)$('save-description').textContent='请在浏览器下载列表确认 '+name+'.txt；若没有文件，可选择系统保存或复制密码本内容';
+      else{$('save-dialog').close();status('已请求下载，请在浏览器的下载列表中查看');}
+    }
     catch(error){$('save-description').textContent=error?.message||'无法下载文件，请重试';}
   };
   $('share-file').onclick=async()=>{
     if(!pendingFile||savingFile)return;
-    let file;try{file=shareableFile(pendingFile,saveFilename());}catch(error){$('save-description').textContent=error.message;return;}
+    let file;try{file=fileForSystemShare(pendingFile,saveFilename());}catch(error){$('save-description').textContent=error.message;return;}
     if(!file){$('save-description').textContent='当前浏览器无法打开系统保存菜单，请选择下载文件';return;}
     savingFile=true;$('share-file').disabled=true;$('save-download').disabled=true;buttons();
     try{await navigator.share({files:[file]});$('save-dialog').close();status('已交给系统处理，请确认文件已保存');}
@@ -479,17 +545,18 @@ const InformationTranslator=(()=>{
   };
   async function saveFile(data){
     if(typeof window.showSaveFilePicker!=='function'){openFileSave(data);return;}
-    savingFile=true;buttons();let stream,selected=false;
+    savingFile=true;buttons();let stream,handle,selected=false;
     try{
       // Open directly from the click so the browser retains user activation.
-      const handle=await window.showSaveFilePicker({id:data.pickerId,suggestedName:data.name,types:[{description:data.description,accept:{[data.type]:[data.extension]}}]});
-      selected=true;stream=await handle.createWritable();
+      handle=await window.showSaveFilePicker({id:data.pickerId,suggestedName:data.name,types:[{description:data.description,accept:{[data.type]:[data.extension]}}]});
+      if(typeof handle?.createWritable!=='function'){openFileSave(data);return;}
+      stream=await handle.createWritable();selected=true;
       await stream.write(new Blob([data.text],{type:data.type+';charset=utf-8'}));await stream.close();stream=null;
       status(data.saved,'success');
     }catch(error){
       if(stream){try{await stream.abort();}catch{}}
       if(error?.name==='AbortError'&&!selected)return;
-      if(!selected&&['SecurityError','NotSupportedError'].includes(error?.name)){openFileSave(data);return;}
+      if(!selected&&['SecurityError','NotAllowedError','NotSupportedError','TypeError'].includes(error?.name)){openFileSave(data);return;}
       status('无法保存'+(data.extension==='.itbook'?'密码本':'文本')+'，请重新选择位置或检查写入权限','error');
     }finally{savingFile=false;buttons();}
   }
@@ -513,7 +580,9 @@ const InformationTranslator=(()=>{
       status(skipped?'部分记录无法读取，请重新导入':'');
     });
   }
-  window.addEventListener('pagehide',dropCache);
+  window.addEventListener('pagehide',()=>{
+    dropCache();$('paste-book-data').value='';$('export-book-data').value='';$('export-book-data').classList.add('hidden');
+  });
   renderBooks();
   if(!API.supported()){$('compat').classList.remove('hidden');for(const id of ['new-book','import-book','encode','decode'])$(id).disabled=true;}
   else load();

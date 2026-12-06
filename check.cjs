@@ -10,6 +10,11 @@ const source=html.match(/<script id="translator-core">([\s\S]*?)<\/script>/)[1];
 const context=vm.createContext({crypto:webcrypto,TextEncoder,btoa,atob,Uint8Array,Uint32Array,DataView,BigInt});vm.runInContext(source+';globalThis.api=InformationTranslator',context);
 (async()=>{
   const book=await context.api.Book.create(),raw=await book.export('发布检查'),restored=await context.api.Book.restore(raw),other=await context.api.Book.create();
+  const lightweight=await context.api.Book.createFile('手机生成检查');
+  const generated=await context.api.Book.restore(lightweight);
+  assert.equal(JSON.parse(lightweight).name,'手机生成检查');
+  assert.equal(await generated.decode(await generated.encode('文件兼容检查')),'文件兼容检查');
+  generated.destroy();
   const text='发布检查：简體𠮷 English 123 👋\n第二行';const cipher=await book.encode(text);
   assert.equal(await restored.decode(cipher),text);assert(!cipher.includes('.'));assert.notEqual(await book.encode(text),cipher);
   await assert.rejects(()=>other.decode(cipher),{message:'密码本错误'});await assert.rejects(()=>restored.decode(cipher.slice(0,-8)));
