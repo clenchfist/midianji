@@ -136,30 +136,31 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     assert(s.get('save-dialog').open);assert.equal(s.downloads[0].name,'测试本.itbook.txt');
     assert.equal(s.downloads[0].blob.type,'text/plain');assert.equal(JSON.parse(await s.downloads[0].blob.text()).seed,'fixture');
   });
-  await test('Android can open export without native dialog support and save into a chosen directory',async()=>{
+  await test('Android opens a simple export panel and calls the native picker from its only save button',async()=>{
     const s=setup('Mozilla/5.0 (Linux; Android 14)');
-    s.get('save-dialog').showModal=undefined;
+    s.get('save-dialog').showModal=()=>assert.fail('Android must use the simple panel');
     let raw='',calls=0;
-    const handle={getFile:async()=>new Blob([raw]),createWritable:async()=>({
+    s.window.showSaveFilePicker=async options=>{calls++;assert.equal(options.suggestedName,'测试本.itbook');return {createWritable:async()=>({
       write:async blob=>{raw=await blob.text();},close:async()=>{}
-    })};
-    s.window.showDirectoryPicker=async()=>{calls++;return {getFileHandle:async(name,options)=>{
-      assert.equal(name,'测试本.itbook');
-      if(!options?.create)throw Object.assign(Error('Missing'),{name:'NotFoundError'});
-      return handle;
-    }};};
+    })};};
     await s.get('new-book').onclick();await s.get('export-book').onclick();
-    assert(s.get('save-dialog').open);assert(!s.get('save-directory').classList.contains('hidden'));
-    await s.get('save-directory').onclick();assert.equal(calls,1);
+    assert(s.get('save-dialog').open);assert.equal(calls,0);
+    assert.equal(s.get('save-download').textContent,'保存密码本');
+    assert(s.get('share-file').classList.contains('hidden'));assert(s.get('copy-book-data').classList.contains('hidden'));
+    await s.get('save-download').onclick();assert.equal(calls,1);
     assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,0);assert(!s.get('save-dialog').open);
+  });
+  await test('export gives a helpful message if the password book has not been selected',async()=>{
+    const s=setup();assert(!s.get('export-book').disabled);
+    await s.get('export-book').onclick();assert.match(s.get('book-status').textContent,/先选择/);
   });
   await test('an Android WebView can move an existing book to another browser when file operations are blocked',async()=>{
     const s=setup('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0');
     await s.get('new-book').onclick();s.window.showSaveFilePicker=async()=>({});
-    await s.get('export-book').onclick();assert(s.get('save-dialog').open);assert.match(s.get('save-description').textContent,/微信/);
+    await s.get('export-book').onclick();assert(s.get('save-dialog').open);assert.equal(s.get('save-download').textContent,'保存密码本');s.get('save-download').onclick();assert.equal(s.downloads.length,1);
     s.navigator.clipboard.writeText=async()=>{throw Error('denied');};
     await s.get('copy-book-data').onclick();
-    const raw=s.get('export-book-data').value;assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,0);
+    const raw=s.get('export-book-data').value;assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,1);
     s.get('cancel-save').onclick();assert.equal(s.get('export-book-data').value,'');
     const t=setup();t.get('paste-book').onclick();t.get('paste-book-data').value=raw;await t.get('paste-book-confirm').onclick();
     assert.equal(t.get('book-selected-name').textContent,'测试本');assert(!t.get('paste-book-dialog').open);assert.equal(t.get('paste-book-data').value,'');
@@ -167,7 +168,7 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
   });
 
   const html=source;
-  assert(!html.includes('转译'));assert(/id="encode"[^>]*>信息加密<\/button>/.test(html));assert(/id="decode"[^>]*>密文翻译<\/button>/.test(html));
+  assert(!/准备本机下载附件|选择文件夹保存|系统浏览器中打开/.test(html));assert(!html.includes('转译'));assert(/id="encode"[^>]*>信息加密<\/button>/.test(html));assert(/id="decode"[^>]*>密文翻译<\/button>/.test(html));
   assert(/<h1>密电机(?: <span class="lite-badge">Lite<\/span>)?<\/h1>/.test(html));assert(!html.match(/<input[^>]*id="book-file"[^>]*>/)[0].includes('accept='));assert(!html.includes('。'));
   console.log(JSON.stringify({passed,visibleTerminologyUpdated:true}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

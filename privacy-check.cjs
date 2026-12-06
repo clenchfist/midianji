@@ -75,31 +75,28 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
     for(const denied of [false,true]){const s=setup(),h=handle('原文件.itbook',fixture(),{permission:denied?'denied':'granted'});s.window.showSaveFilePicker=async()=>h;await importBook(s,null,h);s.get('rename-book').onclick();s.get('book-name').value='新名';if(!denied)h.raw=fixture('other','另一本','other-seed');await s.get('rename-confirm').onclick();assert.equal(h.writeCount,0);assert.match(s.get('status').textContent,denied?/没有写入/:/文件已改变/);}
   });
   await test('dropdown deletion removes only the current session record',async()=>{const s=setup(),h=handle('原文件.itbook',fixture());await importBook(s,null,h);const remove=s.get('book-list').querySelectorAll('button').find(b=>b.textContent==='删除');remove.onclick();s.get('confirm-delete').onclick();assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(h.raw,fixture());assert.equal(h.writeCount,0);assert.equal(s.storage.size,0);});
-  await test('browsers without file sharing can prepare but cannot download without explicit consent',async()=>{
-    const s=setup();s.get('new-book').onclick();assert(s.get('portable-dialog').open);assert(!s.calls.some(c=>c[0]==='create'));await s.get('portable-prepare').onclick();assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert(s.get('portable-download-options').open);assert(s.get('portable-share').classList.contains('hidden'));assert(s.get('portable-download').disabled);s.get('portable-download').onclick();assert.equal(s.downloads.length,0);s.get('portable-cancel').onclick();await importBook(s);s.get('rename-book').onclick();assert.match(s.get('status').textContent,/写回原密码本/);s.get('input').value='CIPHER:fixture:文字';await s.get('decode').onclick();assert.equal(s.get('output').value,'文字');assert.equal(s.downloads.length,0);
+  await test('one explicit save action downloads a local file and never activates it before verification',async()=>{
+    const s=setup();await preparePortable(s,'安卓本');
+    assert.equal(s.downloads.length,0);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+    await s.get('portable-share').onclick();await s.get('portable-share').onclick();
+    assert.equal(s.downloads.length,1);assert.equal(s.downloads[0].name,'安卓本.itbook.txt');
+    const raw=await s.downloads[0].blob.text();
+    assert.equal(JSON.parse(raw).name,'安卓本');
+    assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+    s.get('portable-file').files=[file(fixture('wrong'))];await s.get('portable-file').onchange();
+    assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+    s.get('portable-file').files=[file(raw)];await s.get('portable-file').onchange();
+    assert.equal(s.get('book-selected-name').textContent,'安卓本');assert(s.calls.some(c=>c[0]==='revoke'));assert.equal(s.storage.size,0);
   });
-  await test('explicit compatibility download uses a local blob and still requires actual saved-file verification',async()=>{
-    const s=setup();await preparePortable(s,'安卓本');s.get('portable-download-consent').checked=true;s.get('portable-download-consent').onchange();assert(!s.get('portable-download').disabled);s.get('portable-download').onclick();assert.equal(s.downloads.length,1);assert.equal(s.downloads[0].name,'安卓本.itbook.txt');const raw=await s.downloads[0].blob.text();assert.equal(JSON.parse(raw).name,'安卓本');assert.equal(s.storage.size,0);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.match(s.get('portable-state').textContent,/不代表保存成功/);
-    s.get('portable-file').files=[file(fixture('wrong'))];await s.get('portable-file').onchange();assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');s.get('portable-file').files=[file(raw)];await s.get('portable-file').onchange();assert.equal(s.get('book-selected-name').textContent,'安卓本');assert(s.calls.some(c=>c[0]==='revoke'));assert.equal(s.get('portable-download-consent').checked,false);
+  await test('a blocked local download gives a clear failure and keeps the keybook inactive',async()=>{
+    const s=setup({urlFails:true});await preparePortable(s);await s.get('portable-share').onclick();
+    assert.equal(s.downloads.length,0);assert(s.get('portable-verify').disabled);
+    assert.match(s.get('portable-state').textContent,/无法发起文件下载/);
+    assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
   });
-  await test('consenting alone does not start a download and repeat clicks cannot create duplicate requests',async()=>{
-    const s=setup();await preparePortable(s);s.get('portable-download-consent').checked=true;s.get('portable-download-consent').onchange();assert.equal(s.downloads.length,0);s.get('portable-download').onclick();s.get('portable-download').onclick();assert.equal(s.downloads.length,1);assert(s.get('portable-share').disabled);assert(s.get('portable-download').disabled);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
-  });
-  await test('canceling compatibility saving revokes the blob and never activates the pending book',async()=>{
-    const s=setup();await preparePortable(s);s.get('portable-download-consent').checked=true;s.get('portable-download').onclick();s.get('portable-cancel').onclick();assert(s.calls.some(c=>c[0]==='revoke'));assert.equal(s.get('portable-download-consent').checked,false);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');s.get('new-book').onclick();assert(s.get('portable-download').disabled);
-  });
-  await test('a failed download request cannot unlock verification or claim success',async()=>{
-    const s=setup({urlFails:true});await preparePortable(s);s.get('portable-download-consent').checked=true;s.get('portable-download').onclick();assert.equal(s.downloads.length,0);assert(s.get('portable-verify').disabled);assert.match(s.get('portable-state').textContent,/未能发起下载/);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
-  });
-  await test('directory-only browsers save to the chosen folder without sharing or downloading',async()=>{
-    const s=setup(),h=handle('文件夹本.itbook'),calls=[];s.window.showDirectoryPicker=options=>{calls.push(['picker',options.mode]);return Promise.resolve({getFileHandle:async(name,options)=>{calls.push(['file',name,!!options?.create]);if(!options?.create)throw Object.assign(Error('missing'),{name:'NotFoundError'});return h;}});};
-    await preparePortable(s,'文件夹本');assert(!s.get('portable-share').classList.contains('hidden'));const pending=s.get('portable-share').onclick();assert.deepEqual(calls,[['picker','readwrite']]);await pending;assert.equal(h.writeCount,1);assert.equal(s.get('book-selected-name').textContent,'文件夹本');assert.equal(s.get('status').textContent,'密码本已保存并导入');assert.equal(s.downloads.length,0);assert.equal(s.storage.size,0);assert(!s.calls.some(c=>c[0]==='restore'));
-  });
-  await test('folder saving cannot overwrite an existing filename and cancellation leaves no active book',async()=>{
-    for(const cancel of [false,true]){const s=setup(),h=handle('existing.itbook',fixture());s.window.showDirectoryPicker=async()=>{if(cancel)throw Object.assign(Error('cancel'),{name:'AbortError'});return {getFileHandle:async()=>h};};await preparePortable(s);await s.get('portable-share').onclick();assert.equal(h.writeCount,0);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.downloads.length,0);if(!cancel)assert.match(s.get('portable-state').textContent,/不会覆盖/);}
-  });
-  await test('closing a pending compatibility download clears its blob and never saves browser records',async()=>{
-    const s=setup();await preparePortable(s);s.get('portable-download-consent').checked=true;s.get('portable-download').onclick();s.events.pagehide();assert(s.calls.some(c=>c[0]==='revoke'));assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.storage.size,0);assert.equal(s.get('portable-download-consent').checked,false);
+  await test('closing a pending download revokes its temporary file and never saves browser records',async()=>{
+    const s=setup();await preparePortable(s);await s.get('portable-share').onclick();s.events.pagehide();
+    assert(s.calls.some(c=>c[0]==='revoke'));assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.storage.size,0);
   });
   await test('mobile preparation dialog creates nothing before explicit preparation',async()=>{
     const s=setup();enableSystemSave(s);s.get('new-book').onclick();assert(s.get('portable-dialog').open);assert(!s.calls.some(c=>c[0]==='create'));assert(s.get('portable-share').disabled);s.get('portable-cancel').onclick();assert(!s.get('portable-dialog').open);assert.equal(s.storage.size,0);assert.equal(s.downloads.length,0);
@@ -127,13 +124,6 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
   await test('picker security failures can offer explicit system saving; picker cancellation cannot',async()=>{
     for(const errorName of ['SecurityError','NotAllowedError','NotSupportedError','AbortError']){const s=setup();enableSystemSave(s);s.window.showSaveFilePicker=async()=>{throw Object.assign(Error('picker unavailable'),{name:errorName});};await s.get('new-book').onclick();assert.equal(s.get('portable-dialog').open,errorName!=='AbortError');assert(!s.calls.some(c=>c[0]==='create'));assert.equal(s.downloads.length,0);}
   });
-  await test('a blocked directory picker exposes the next save method without regenerating the book',async()=>{
-    const s=setup(),shared=enableSystemSave(s);
-    s.window.showDirectoryPicker=async()=>{throw Object.assign(Error('Not available'),{name:'NotAllowedError'});};
-    await preparePortable(s);await s.get('portable-share').onclick();
-    assert(s.get('portable-download-options').open);assert(!s.get('portable-share').classList.contains('hidden'));
-    await s.get('portable-share').onclick();assert.equal(shared.length,1);assert.equal(s.calls.filter(c=>c[0]==='create').length,1);
-  });
   await test('an Android picker that cannot write falls back before saving or enabling a book',async()=>{
     const s=setup(),h=handle('安卓测试.itbook');
     h.createWritable=async()=>{throw Object.assign(Error('Denied'),{name:'NotAllowedError'});};
@@ -142,29 +132,31 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
     assert(s.get('portable-dialog').open);assert.equal(h.raw,'');assert.equal(s.downloads.length,0);
     assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.storage.size,0);
   });
-  await test('Android opens and prepares a book without a native dialog or a working save picker',async()=>{
+  await test('Xiaomi-style Android and WeChat open the panel and use a single save button',async()=>{
     for(const browser of ['Android 13','Android 13 MicroMessenger/8.0']){
       const s=setup({userAgent:browser});let pickerCalls=0;
-      s.get('portable-dialog').showModal=undefined;
+      s.get('portable-dialog').showModal=()=>assert.fail('Android must use the simple panel');
       s.window.showSaveFilePicker=async()=>{pickerCalls++;throw Object.assign(Error('Blocked'),{name:'NotAllowedError'});};
       await s.get('new-book').onclick();
-      assert(s.get('portable-dialog').open);
-      assert(s.get('portable-dialog').classList.contains('legacy-modal'));
+      assert(s.get('portable-dialog').open);assert(s.get('portable-dialog').classList.contains('legacy-modal'));
       assert.equal(pickerCalls,0);assert.equal(s.calls.filter(c=>c[0]==='create').length,1);
-      assert(s.get('portable-download-options').open);
+      assert(!s.get('portable-share').classList.contains('hidden'));
       await s.get('portable-share').onclick();
-      assert.equal(pickerCalls,1);assert(s.get('portable-share').classList.contains('hidden'));
-      assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
-      s.get('portable-cancel').onclick();assert(!s.get('portable-dialog').open);assert.equal(s.downloads.length,0);
+      if(!browser.includes('MicroMessenger')){assert.equal(pickerCalls,1);await s.get('portable-share').onclick();}
+      else assert.equal(pickerCalls,0);
+      assert.equal(s.downloads.length,1);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+      assert(!s.get('portable-copy').classList.contains('hidden'));
+      s.get('portable-copy').onclick();assert.match(s.get('portable-copy-data').value,/public-test-only/);
+      s.get('portable-cancel').onclick();assert(!s.get('portable-dialog').open);assert.equal(s.get('portable-copy-data').value,'');
     }
   });
   await test('iPad desktop mode shares a recognized text file and Safari Mac exposes location settings',async()=>{
     const agent='Mozilla/5.0 (Macintosh) Version/27.1 Safari/605.1.15';
     const ipad=setup({userAgent:agent,platform:'MacIntel',maxTouchPoints:5}),shared=enableSystemSave(ipad);
-    await preparePortable(ipad);assert.match(ipad.get('portable-state').textContent,/我的 iPhone／iPad/);
+    await preparePortable(ipad);assert.match(ipad.get('portable-download-location').textContent,/我的 iPhone／iPad/);
     await ipad.get('portable-share').onclick();assert.equal(shared[0].name,'手机测试本.itbook.txt');assert.equal(shared[0].type,'text/plain');
     const mac=setup({userAgent:agent,platform:'MacIntel',maxTouchPoints:0});enableSystemSave(mac);await preparePortable(mac);
-    assert(mac.get('portable-download-options').open);assert.match(mac.get('portable-download-location').textContent,/每次下载时询问/);
+    assert(mac.get('portable-dialog').open);assert.match(mac.get('portable-download-location').textContent,/每次下载时询问/);
   });
   await test('late system-sheet completion cannot resurrect a closed page or an unsaved book',async()=>{
     const s=setup(),d=deferred();enableSystemSave(s,{share:()=>d.promise});await preparePortable(s);const pending=s.get('portable-share').onclick();s.events.pagehide();d.resolve();await pending;assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert(!s.get('portable-dialog').open);assert.equal(s.get('portable-name').value,'');assert.equal(s.get('status').textContent,'');assert.equal(s.storage.size,0);
@@ -177,7 +169,7 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
   await test('text save uses a synchronous picker and preserves captured text',async()=>{const s=setup(),h=handle('密文.txt'),d=deferred();s.get('output').value='结果';s.window.showSaveFilePicker=()=>{s.calls.push(['picker']);return d.promise;};const pending=s.get('download-text').onclick();assert.deepEqual(s.calls,[['picker']]);s.get('output').value='其他';d.resolve(h);await pending;assert.equal(h.raw,'结果');assert.equal(s.downloads.length,0);});
   await test('unsupported text saving requires explicit confirmation and keeps cancel harmless',async()=>{const s=setup();s.get('output').value='结果';s.get('download-text').onclick();assert(s.get('save-dialog').open);assert.equal(s.downloads.length,0);s.get('cancel-save').onclick();s.get('save-download').onclick();assert.equal(s.downloads.length,0);s.get('download-text').onclick();s.get('save-download').onclick();assert.equal(s.downloads.length,1);assert.equal(await s.downloads[0].blob.text(),'结果');});
   await test('legacy books are isolated and clearing requires every saved file to be verified',async()=>{
-    const snapshot=JSON.stringify({v:1,files:[fixture(),fixture('second','二号本','other-seed')]}),s=setup({legacy:snapshot});await tick();assert(s.get('legacy-dialog').open);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert(s.get('legacy-clear').disabled);s.get('legacy-clear').onclick();assert.equal(s.storage.get(LEGACY),snapshot);
+    const snapshot=JSON.stringify({v:1,files:[fixture(),fixture('second','二号本','other-seed')]}),s=setup({legacy:snapshot});await tick();assert(!s.get('legacy-dialog').open);s.get('legacy-open').onclick();assert(s.get('legacy-dialog').open);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert(s.get('legacy-clear').disabled);s.get('legacy-clear').onclick();assert.equal(s.storage.get(LEGACY),snapshot);
     let h=handle('测试本.itbook');s.window.showSaveFilePicker=async()=>h;await legacyButtons(s)[0].onclick();assert.equal(h.raw,fixture());assert(s.get('legacy-clear').disabled);s.get('legacy-clear').onclick();assert.equal(s.storage.get(LEGACY),snapshot);
     h=handle('二号本.itbook');await legacyButtons(s,1)[0].onclick();assert(!s.get('legacy-clear').disabled);s.get('legacy-clear').onclick();assert.equal(s.storage.has(LEGACY),false);assert.equal(s.calls.filter(c=>c[0]==='remove').length,1);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
   });
@@ -199,7 +191,7 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
   await test('denied browser storage access never blocks manual import or encryption',async()=>{const s=setup({storageDenied:true});await importBook(s);s.get('input').value='文字';await s.get('encode').onclick();assert.equal(s.get('status').textContent,'加密完成');});
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,'DOM IDs must be unique');
   assert(!/localStorage\.setItem|sessionStorage|indexedDB|fetch\(/.test(script));assert(!/on?scroll|requestAnimationFrame|setInterval/.test(script));
-  assert(!html.includes('placeholder='));assert(!html.includes('export-book'));assert(!html.includes('转译'));assert(!html.includes('。'));
+  assert(!/准备本机下载附件|选择文件夹保存|系统浏览器中打开/.test(html));assert(!html.includes('placeholder='));assert(!html.includes('export-book'));assert(!html.includes('转译'));assert(!html.includes('。'));
   assert.match(html,/font-family:"SimSun","宋体","Songti SC"/);assert.match(html,/line-height:21px/);assert.match(html,/padding:3px 8px/);
   console.log(JSON.stringify({passed,sessionOnly:true,noAutomaticBookDownload:true,mobileRequiresSavedFileVerification:true,legacyClearedOnlyAfterVerification:true}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

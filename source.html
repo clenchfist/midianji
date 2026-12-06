@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="密电机，本机生成密码本，手动导入后加密与解密">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH38cyzjS0nRNfGTHuS/18AH6LBKaSjKa/5win7r3pM=' 'sha256-ZDlIJcZSyikVZsbQzMyEiAAEr2+tqvSP/HHHrRLa4Tw='; style-src 'sha256-CKdDNb5QYZ/zgPbsdM/7sA/u+3R7G/URFQmUD6eswpM='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH38cyzjS0nRNfGTHuS/18AH6LBKaSjKa/5win7r3pM=' 'sha256-PbbGtWyJsjaHFiuyVEoYTX1SDUm2znYHqov61zXaPb8=' 'sha256-tKWk8v7X64OXOwQAnw0WmLnSmSZ8+jNrDtk5viYQV84='; style-src 'sha256-3T/kerNnPp+TmofsN1RM3rgM+TGZv4buyc6RR1zy6e0='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
 <title>密电机</title><style>:root{color-scheme:light;--ink:#2b3844;--muted:#707d89;--line:#d3dae1;--accent:#506982;font-family:"SimSun","宋体","Songti SC",STSong,serif;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;background:#f2f4f6;color:var(--ink);font-size:15px;line-height:1.5}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.43}button,input,textarea,summary{outline-offset:3px}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #7992a9}.hidden{display:none!important}
 .app{width:min(100%,1368px);height:100dvh;min-height:520px;margin:0 auto;padding:12px 24px 8px;display:flex;flex-direction:column;gap:12px}.header{display:flex;align-items:center;flex:none;height:30px}.identity{display:flex;align-items:center;gap:14px}.app-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:#587088;background:#dfe7ef;font-size:24px;line-height:1}h1{font-size:21px;font-weight:600;margin:0}.credentials{flex:none;background:#f1efeb;border:1px solid #d8d1c7;border-radius:10px;padding:8px 16px 12px}.credential-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}.field-heading{font-size:17px;font-weight:600;color:#43596f}.book-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}.book-picker{position:relative;flex:0 1 auto;width:280px;max-width:100%;min-width:0}.book-select{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:34px;padding:3px 12px;border:1px solid #bccaD8;background:#fbfcfe;border-radius:6px;color:var(--ink);font-size:15px;text-align:left}.book-select #book-selected-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.book-caret{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;color:#677a8c;line-height:0}.book-caret svg{display:block;width:18px;height:18px}.book-select[aria-expanded=true] .book-caret{transform:rotate(180deg)}.book-list{position:absolute;z-index:20;top:calc(100% + 5px);left:0;width:max(100%,280px);max-width:calc(100vw - 64px);max-height:260px;overflow:auto;border:1px solid #bccad8;background:#fff;border-radius:7px;padding:5px;box-shadow:0 6px 20px #27303e18}.book-item{display:flex;align-items:center;gap:8px;border-radius:4px;padding:3px 5px}.book-item:hover{background:#f5f7fa}.book-item.is-current{background:#edf2f8}.book-choice{flex:1;min-width:0;background:transparent;border:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 5px;font-size:15px;color:var(--ink)}.book-remove{flex-shrink:0;border:1px solid #a5635c;border-radius:4px;background:#a5635c;color:#fff;padding:3px 9px;font-size:14px}.book-remove:hover{background:#8f514a}.book-actions{display:flex;gap:8px;flex:none}.book-actions .button{height:34px;padding:3px 12px}.book-actions #new-book{width:144px;background:#506982;border-color:#506982;color:#fff}.book-actions #import-book{width:116px;background:#e2ece6;border-color:#c1d3c9;color:#3f5d4d}.book-actions #rename-book{width:88px;background:#e9e5ef;border-color:#d3c9de;color:#665778}
@@ -39,14 +39,15 @@ dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overfl
 @media(max-width:760px){.book-picker{flex-basis:100%}.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:50px;padding:4px 0 12px}.panel{min-height:354px}.panel textarea{height:240px}.heading-meta{gap:8px}.panel .button.icon:before{display:none}.credential-heading #book-status{flex:1;text-align:right}}
 @media(pointer:coarse){.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:58px;padding:4px 0 10px}}
 
-.attachment-actions{margin-top:10px}.attachment-actions .button{text-decoration:none}.attachment-actions a:not([href]){display:none}
-dialog.legacy-modal[open]{display:block;position:fixed;inset:0;z-index:110;box-shadow:0 0 0 100vmax #26324365;margin:auto;height:max-content;max-height:90vh}
+dialog[open]{display:block}
+dialog.legacy-modal[open]{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);z-index:110;box-shadow:0 0 0 100vmax #26324365;margin:0;max-height:90vh;max-width:calc(100vw - 32px)}
 dialog.legacy-modal:not([open]){display:none}
+#portable-copy-data{height:122px;width:100%;margin-top:10px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;font:inherit}
 </style></head><body>
 <main class="app">
 <header class="header"><div class="identity"><span class="app-icon" aria-hidden="true">⇄</span><h1>密电机</h1></div></header>
 <noscript><p class="notice">请允许此文件运行 JavaScript，才能使用加密功能</p></noscript>
-<p id="compat" class="notice hidden" role="alert">当前环境不支持此工具，请用新版 Safari、Edge、Chrome 或 Firefox 打开</p>
+<p id="compat" class="notice" role="status">正在加载密电机</p>
 <section class="credentials" aria-labelledby="book-heading">
 <div class="credential-heading"><span class="field-heading" id="book-heading">当前密码本</span><button class="text-button hidden" id="legacy-open" type="button">处理旧记录</button><span class="local-status" id="book-status" aria-hidden="true"></span></div>
 <div class="book-row"><div class="book-picker" id="book-picker">
@@ -79,19 +80,11 @@ dialog.legacy-modal:not([open]){display:none}
   <h2 id="portable-title">保存新密码本</h2><p id="portable-description">保存后选回文件核对，即可启用新密码本</p>
   <label class="save-label" for="portable-name">密码本名称</label><input class="save-name" id="portable-name" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off">
   <p class="file-caption hidden" id="portable-filename"></p>
-  <details class="compat-download hidden" id="portable-download-options"><summary>通过浏览器下载保存</summary>
-    <p id="portable-download-location">请先在浏览器设置里确认本机下载目录</p>
-    <label class="download-consent"><input type="checkbox" id="portable-download-consent">我已确认浏览器的保存位置设置</label>
-    <button class="button" id="portable-download" type="button" disabled>下载密码本</button>
-    <button class="button hidden" id="portable-attachment" type="button">准备本机下载附件</button>
-<div id="local-attachment" class="attachment-actions hidden">
-  <a id="local-attachment-link" class="button primary" target="_blank" rel="noopener noreferrer">保存密码本附件</a>
-</div>
-
-  </details>
+  <p id="portable-download-location" class="save-note"></p>
+  <textarea id="portable-copy-data" class="hidden" readonly spellcheck="false" autocomplete="off" aria-label="密码本原文"></textarea>
   <p class="save-state" id="portable-state" role="status" aria-live="polite"></p>
   <input type="file" id="portable-file" class="hidden" aria-label="选择刚保存的新密码本">
-  <div class="dialog-actions"><button class="button neutral" id="portable-cancel" type="button">取消</button><button class="button primary" id="portable-prepare" type="button">准备密码本</button><button class="button primary hidden" id="portable-share" type="button">选择保存位置</button><button class="button hidden" id="portable-verify" type="button">选择已保存文件</button></div>
+  <div class="dialog-actions"><button class="button neutral" id="portable-cancel" type="button">取消</button><button class="button primary" id="portable-prepare" type="button">准备密码本</button><button class="button primary hidden" id="portable-share" type="button">保存密码本</button><button class="button primary hidden" id="portable-verify" type="button">选回文件并启用</button><button class="text-button hidden" id="portable-copy" type="button">无法下载时查看内容</button></div>
 </dialog>
 <script id="translator-core">'use strict';
 const InformationTranslator=(()=>{
@@ -248,11 +241,15 @@ const InformationTranslator=(()=>{
   const active=()=>records.find(record=>record.id===activeId);
   function openDialog(id){
     const dialog=$(id);
-    if(typeof dialog.showModal==='function'){
+    if((id!=='portable-dialog'||(!android&&!wechat))&&typeof dialog.showModal==='function'){
       try{dialog.showModal();return;}catch(error){if(dialog.open)return;}
     }
     dialog.classList.add('legacy-modal');dialog.setAttribute('open','');dialog.setAttribute('aria-modal','true');dialog.open=true;
     document.querySelector?.('main')?.setAttribute('inert','');
+  }
+  function replaceList(list,...items){
+    if(typeof list.replaceChildren==='function')list.replaceChildren(...items);
+    else{list.textContent='';for(const item of items)list.appendChild(item);}
   }
   function closeDialog(id){
     const dialog=$(id);
@@ -260,45 +257,8 @@ const InformationTranslator=(()=>{
     dialog.open=false;dialog.removeAttribute('open');dialog.removeAttribute('aria-modal');dialog.classList.remove('legacy-modal');
     document.querySelector?.('main')?.removeAttribute('inert');dialog.onclose?.();
   }
-  let attachment=null;
-  function attachmentSupported(){
-    return !!navigator.serviceWorker?.controller&&typeof MessageChannel==='function'&&typeof globalThis.crypto?.getRandomValues==='function';
-  }
-  function discardAttachment(){
-    const item=attachment;attachment=null;
-    if(item){
-      clearTimeout(item.timer);item.port.close();
-      try{item.worker.postMessage({type:'lite-cancel-download',id:item.id});}catch{}
-    }
-    $('local-attachment').classList.add('hidden');$('local-attachment-link').removeAttribute('href');
-    $('local-attachment-link').onclick=null;
-  }
-  function prepareAttachment(text,name,onReady,onDownload,onError){
-    discardAttachment();
-    if(!attachmentSupported()){onError();return;}
-    const worker=navigator.serviceWorker.controller;
-    const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
-    const {port1,port2}=new MessageChannel();
-    const item={id,worker,port:port1,timer:0};attachment=item;
-    const expire=()=>{if(attachment===item){discardAttachment();onError();}};
-    item.timer=setTimeout(expire,3000);
-    port1.onmessage=event=>{
-      if(attachment!==item||event.data?.id!==id)return;
-      clearTimeout(item.timer);port1.close();
-      const link=$('local-attachment-link');
-      link.href='?lite-download='+id;
-      link.onclick=event=>{onDownload(event);if(!event.defaultPrevented)clearTimeout(item.timer);};
-      $('local-attachment').classList.remove('hidden');
-      // The worker's own deadline is 60 seconds. Hide the link a little earlier.
-      item.timer=setTimeout(expire,55000);
-      onReady();
-    };
-    try{worker.postMessage({type:'lite-prepare-download',id,text,name},[port2]);}
-    catch{port2.close();expire();}
-  }
 
   const canChooseSave=()=>typeof window.showSaveFilePicker==='function';
-  const canChooseDirectory=()=>typeof window.showDirectoryPicker==='function';
   const sameBook=(a,b)=>a.id===b.id&&a.seed===b.seed;
   function current(token){if(token!==epoch)throw Object.assign(new Error('操作已取消'),{name:'AbortError'});}
   let statusTarget='result';
@@ -320,7 +280,7 @@ const InformationTranslator=(()=>{
   function dropCache(){cached?.destroy();cached=null;}
   function buttons(){
     const locked=busy||savingFile;
-    for(const id of ['new-book','import-book'])$(id).disabled=locked||!API.supported();
+    $('new-book').disabled=locked;$('import-book').disabled=locked||!API.supported();
     $('book-select').disabled=locked||!records.length;$('rename-book').disabled=locked||!active();
     for(const id of ['copy','download-text','reverse'])$(id).disabled=busy||savingFile||!$('output').value;
     for(const button of $('book-list').querySelectorAll('button'))button.disabled=locked;
@@ -334,12 +294,10 @@ const InformationTranslator=(()=>{
     $('portable-share').disabled=locked||!portablePending||!!portablePending.downloadAttempted;
     $('portable-verify').disabled=locked||!portablePending?.attempted;
     $('portable-cancel').disabled=locked;
-    $('portable-download-consent').disabled=locked||!portablePending||!!portablePending.downloadAttempted;
-    $('portable-download').disabled=locked||!portablePending||!$('portable-download-consent').checked||!!portablePending.downloadAttempted;
   }
   function closeBookMenu(focus=false){$('book-list').classList.add('hidden');$('book-select').setAttribute('aria-expanded','false');if(focus)$('book-select').focus();}
   function renderBooks(){
-    const list=$('book-list');list.replaceChildren();
+    const list=$('book-list');replaceList(list);
     const name=active()?.name||'尚未选择密码本';$('book-selected-name').textContent=name;$('book-select').title=name;
     $('book-picker').style.width=Math.min(420,Math.max(260,[...name].length*15+52))+'px';
     for(const record of records){
@@ -408,14 +366,14 @@ const InformationTranslator=(()=>{
     const plain=()=>shareable({text:raw,type:'text/plain'},name+'.itbook.txt');
     return (appleMobile||android||wechat?plain():null)||shareable({text:raw,type:'application/json'},name+'.itbook')||plain();
   }
-  function clearPortable(){discardAttachment();if(portablePending){if(portablePending.downloadUrl)URL.revokeObjectURL(portablePending.downloadUrl);portablePending.raw='';portablePending.file=null;portablePending.shareFile=null;portablePending=null;}}
+  function clearPortable(){if(portablePending){if(portablePending.downloadUrl)URL.revokeObjectURL(portablePending.downloadUrl);portablePending.raw='';portablePending.file=null;portablePending.shareFile=null;portablePending=null;}}
   function openPortableGeneration(){
-    clearPortable();$('portable-download-consent').checked=false;$('portable-download-options').open=false;$('portable-download-options').classList.add('hidden');
-    $('portable-name').value=suggestedBookName();$('portable-state').textContent=wechat?'下载受限时，请用右上角菜单在浏览器中打开此页，再生成密码本':'';
+    clearPortable();
+    $('portable-name').value=suggestedBookName();$('portable-state').textContent='';
+    $('portable-copy').classList.add('hidden');$('portable-copy-data').classList.add('hidden');
     $('portable-download-location').textContent=macSafari?'在 Safari → 设置 → 通用，将「文件下载位置」设为「每次下载时询问」，或选定本机文件夹，再回来下载':
       appleMobile?'在设置 → App → Safari → 下载项 → 其他，先选「我的 iPhone／iPad」中的文件夹，再回来下载':
-      wechat?'微信可能拦截下载，可通过右上角菜单在系统浏览器中打开本页':
-      '请先在浏览器设置中选定本机下载目录；支持位置选择时，也可设置为每次询问';
+      '请先确认浏览器的下载位置设在本机';
     $('portable-filename').textContent='';$('portable-filename').classList.add('hidden');$('portable-prepare').classList.remove('hidden');
     $('portable-share').classList.add('hidden');$('portable-verify').classList.add('hidden');openDialog('portable-dialog');buttons();
     if(android||wechat)return $('portable-prepare').onclick();
@@ -424,6 +382,7 @@ const InformationTranslator=(()=>{
   function nativeSaveUnavailable(error){return ['SecurityError','NotAllowedError','NotSupportedError','TypeError'].includes(error?.name);}
   $('new-book').onclick=()=>{
     if(busy||savingFile)return;
+    if(!API.supported()){status('此浏览器未开放网页加密功能，无法生成密码本','error','book');return;}
     if(records.length>=200){status('当前列表最多保留 200 本密码本，请先移除记录','error');return;}
     if(!canChooseSave()||android||wechat)return openPortableGeneration();
     const generationEpoch=epoch;
@@ -448,119 +407,92 @@ const InformationTranslator=(()=>{
       try{
         const raw=await API.Book.createFile(name);current(token);
         const file=await API.Book.readFile(raw);current(token);
-        const shareFile=systemBookFile(raw,name),directory=canChooseDirectory();
-        const picker=(android||wechat)&&canChooseSave();
-        portablePending={raw,file,shareFile,directory,picker,attempted:false,downloadAttempted:false,downloadName:file.name+'.itbook.txt',downloadUrl:''};$('portable-name').value=file.name;
-        $('portable-filename').textContent='文件名：'+(directory||picker?file.name+'.itbook':shareFile?.name||portablePending.downloadName);$('portable-filename').classList.remove('hidden');$('portable-prepare').classList.add('hidden');
-        renderPortableSaveMethod(portablePending);
-        $('portable-download-options').classList.remove('hidden');$('portable-download-options').open=!directory&&(!shareFile||macSafari||wechat);
-        if(android||wechat)$('portable-download-options').open=true;
-        $('portable-attachment').classList.toggle('hidden',!attachmentSupported());
-        $('portable-state').textContent=appleMobile&&shareFile?'在系统菜单选「存储到文件」，再选「我的 iPhone／iPad」中的文件夹':
-          shareFile&&!directory?'在系统菜单选择本机文件管理器中的保存入口；没有该入口时可用下载方式':'';
+        const shareFile=systemBookFile(raw,name);
+        const picker=canChooseSave()&&!wechat;
+        portablePending={raw,file,shareFile,picker,attempted:false,downloadAttempted:false,downloadName:file.name+'.itbook.txt',downloadUrl:''};$('portable-name').value=file.name;
+        $('portable-filename').textContent='文件名：'+(picker?file.name+'.itbook':shareFile?.name||portablePending.downloadName);$('portable-filename').classList.remove('hidden');$('portable-prepare').classList.add('hidden');
+        $('portable-share').classList.remove('hidden');
+        if(android||wechat)$('portable-cancel').focus();
+        $('portable-state').textContent='';
         status('密码本尚未启用，请先保存并核对');
       }catch(error){if(token===epoch)$('portable-state').textContent=error.message;throw error;}
     });
   };
-  function renderPortableSaveMethod(item){
-    $('portable-share').classList.toggle('hidden',!item.directory&&!item.picker&&!item.shareFile);
-    $('portable-share').textContent=item.directory?'选择文件夹保存':item.picker?'选择保存位置':'通过系统菜单存储';
-  }
   $('portable-share').onclick=async()=>{
-    const item=portablePending,token=epoch;if(!item||busy||savingFile||item.downloadAttempted)return;
-    const useOtherMethod=()=>{
-      $('portable-download-options').open=true;renderPortableSaveMethod(item);
-      $('portable-state').textContent='此保存方式不可用，请选择其他保存方式';
-    };
-    if(item.directory){
-      const fallback=()=>{item.directory=false;useOtherMethod();};
-      let choice;try{choice=window.showDirectoryPicker({id:'midianji-book-folder',mode:'readwrite'});}catch(error){if(error?.name!=='AbortError')fallback();return;}
-      return task('请选择密码本保存文件夹',async operationToken=>{
-        let directory;
-        try{directory=await choice;}catch(error){
-          current(operationToken);
-          if(error?.name==='AbortError')$('portable-state').textContent='已取消选择文件夹';
-          else fallback();
-          return;
-        }
-        current(operationToken);
-        try{
-          const filename=item.file.name+'.itbook';
-          let exists=false;try{await directory.getFileHandle(filename);exists=true;}catch(error){if(error?.name!=='NotFoundError')throw error;}
-          current(operationToken);if(exists)throw new Error('此文件夹已有同名文件，请选择其他文件夹，不会覆盖原文件');
-          const handle=await directory.getFileHandle(filename,{create:true});current(operationToken);
-          if(typeof handle?.createWritable!=='function'){fallback();return;}
-          const saved=await writeBook(handle,item.raw,'',operationToken,fallback);if(!saved)return;
-          await register(saved.raw,handle,operationToken);
-          clearPortable();closeDialog('portable-dialog');status('密码本已保存并导入','success');
-        }catch(error){if(operationToken===epoch&&portablePending===item)$('portable-state').textContent=error?.name==='AbortError'?'已取消选择文件夹':error.message;throw error;}
-      });
-    }
+    const item=portablePending,token=epoch;
+    if(!item||busy||savingFile||item.downloadAttempted)return;
+    const fallback=()=>{$('portable-state').textContent='直接保存不可用，请再点一次「保存密码本」';};
     if(item.picker){
-      const fallback=()=>{item.picker=false;useOtherMethod();};
+      const pickerFailed=()=>{item.picker=false;fallback();};
       let choice;
       try{choice=window.showSaveFilePicker(pickerOptions(item.file.name+'.itbook'));}
-      catch(error){if(error?.name!=='AbortError')fallback();return;}
+      catch(error){if(error?.name!=='AbortError')pickerFailed();return;}
       return task('请选择密码本保存位置',async operationToken=>{
         try{
           let handle;
           try{handle=await choice;}catch(error){
             current(operationToken);
-            if(error?.name!=='AbortError')fallback();
+            if(error?.name!=='AbortError')pickerFailed();
             return;
           }
           current(operationToken);
-          if(typeof handle?.createWritable!=='function'){fallback();return;}
+          if(typeof handle?.createWritable!=='function'){pickerFailed();return;}
           const previous=await readHandle(handle);current(operationToken);
           if(previous)throw new Error('已有文件，请选择新的文件名');
-          const saved=await writeBook(handle,item.raw,previous,operationToken,fallback);if(!saved)return;
+          const saved=await writeBook(handle,item.raw,previous,operationToken,pickerFailed);if(!saved)return;
           await register(saved.raw,handle,operationToken);
           clearPortable();closeDialog('portable-dialog');status('密码本已保存并导入','success');
         }catch(error){if(token===epoch&&portablePending===item)$('portable-state').textContent=error.message;throw error;}
       });
     }
-    if(!item.shareFile)return;
+
+    if(!item.shareFile){startBookDownload(item);return;}
     let operation;
-    // Use a fresh click for the system sheet; do not await key generation here.
-    try{operation=navigator.share({files:[item.shareFile]});}catch(error){$('portable-download-options').open=true;$('portable-state').textContent='无法打开系统菜单，可使用下方下载方式';return;}
-    item.attempted=true;savingFile=true;buttons();$('portable-state').textContent='在系统菜单中选择存储到文件，并指定本机文件夹';
-    try{await operation;if(token===epoch&&portablePending===item){$('portable-state').textContent='保存后，请选择刚才保存的文件核对；关闭系统菜单不代表保存成功';}}
-    catch(error){if(token===epoch&&portablePending===item){
-      if(error?.name!=='AbortError')$('portable-download-options').open=true;
-      $('portable-state').textContent=error?.name==='AbortError'?'保存已取消；若已保存，可选择文件核对，否则请重试':'系统保存未完成，可使用下载方式或选回已保存的文件';
-    }}
-    finally{if(token===epoch&&portablePending===item){savingFile=false;$('portable-verify').classList.remove('hidden');buttons();}}
+    try{operation=navigator.share({files:[item.shareFile]});}
+    catch{item.shareFile=null;fallback();return;}
+    item.attempted=true;savingFile=true;buttons();
+    $('portable-state').textContent=appleMobile?'在系统菜单选「存储到文件」，再选本机文件夹':'在系统菜单中选择本机文件保存入口';
+    try{
+      await operation;
+      if(token===epoch&&portablePending===item){
+        $('portable-state').textContent='请选回刚保存的文件核对；关闭系统菜单不代表保存成功';
+        if(android||wechat){item.shareFile=null;$('portable-copy').classList.remove('hidden');}
+      }
+    }catch(error){
+      if(token===epoch&&portablePending===item){
+        if(error&&error.name!=='AbortError'){item.shareFile=null;fallback();}
+        else $('portable-state').textContent='已取消保存，可重新保存或选回文件';
+      }
+    }finally{
+      if(token===epoch&&portablePending===item){savingFile=false;$('portable-verify').classList.remove('hidden');buttons();}
+    }
   };
-  $('portable-download-consent').onchange=()=>{
-    if(!$('portable-download-consent').checked)discardAttachment();
-    buttons();
-  };
-  $('portable-attachment').onclick=()=>{
-    const item=portablePending;
-    if(!item||busy||savingFile||!$('portable-download-consent').checked)return;
-    $('portable-state').textContent='正在准备本机下载附件';
-    prepareAttachment(item.raw,item.downloadName,
-      ()=>$('portable-state').textContent='请点击「保存密码本附件」，保存后选回文件核对',
-      event=>{
-        if(portablePending!==item||item.attachmentUsed||busy||savingFile||!$('portable-download-consent').checked){event.preventDefault();return;}
-        item.attachmentUsed=true;item.attempted=true;
-        $('portable-verify').classList.remove('hidden');
-        $('portable-state').textContent='请在下载列表查看密码本附件，保存后选回文件核对';
-        setTimeout(()=>{if(portablePending===item&&item.attachmentUsed)$('local-attachment').classList.add('hidden');},0);
-        buttons();
-      },
-      ()=>$('portable-state').textContent='本机下载附件未就绪，请重试或使用其他保存方式');
-    item.attachmentUsed=false;
-  };
-  $('portable-download').onclick=()=>{
-    const item=portablePending;if(!item||busy||savingFile||item.downloadAttempted||!$('portable-download-consent').checked)return;
+  function startBookDownload(item){
     let url='';
     try{
-      url=URL.createObjectURL(new Blob([item.raw],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=item.downloadName;
+      url=URL.createObjectURL(new Blob([item.raw],{type:'text/plain;charset=utf-8'}));
+      const link=document.createElement('a');link.href=url;link.download=item.downloadName;
       document.body.append(link);try{link.click();}finally{link.remove();}
-      item.downloadUrl=url;item.downloadAttempted=true;item.attempted=true;$('portable-filename').textContent='文件名：'+item.downloadName;
-      $('portable-verify').classList.remove('hidden');$('portable-state').textContent='已请求下载，位置由浏览器设置决定；请从该位置选回文件核对，下载请求不代表保存成功';buttons();
-    }catch(error){if(url)URL.revokeObjectURL(url);$('portable-state').textContent='浏览器未能发起下载，请重试或更换浏览器';}
+      item.downloadUrl=url;item.downloadAttempted=true;item.attempted=true;
+      $('portable-share').classList.add('hidden');
+      $('portable-filename').textContent='文件名：'+item.downloadName;
+      $('portable-verify').classList.remove('hidden');
+      $('portable-state').textContent='如下载列表里有文件，请选回核对；如果没有，当前浏览器可能拦截了下载';
+      $('portable-copy').classList.remove('hidden');
+      buttons();
+    }catch(error){
+      if(url)URL.revokeObjectURL(url);
+      $('portable-state').textContent='此浏览器无法发起文件下载';
+      $('portable-copy').classList.remove('hidden');
+    }
+  }
+  $('portable-copy').onclick=()=>{
+    const item=portablePending;
+    if(!item||busy||savingFile)return;
+    const field=$('portable-copy-data');field.value=item.raw;field.classList.remove('hidden');field.focus();field.select();
+    item.attempted=true;$('portable-verify').classList.remove('hidden');
+    $('portable-state').textContent='长按复制完整内容，用本机文本编辑器保存为 .itbook.txt，再选回文件启用';
+    buttons();
   };
   $('portable-verify').onclick=()=>{if(!busy&&!savingFile&&portablePending?.attempted)$('portable-file').click();};
   $('portable-file').onchange=()=>{
@@ -576,10 +508,10 @@ const InformationTranslator=(()=>{
   };
   $('portable-cancel').onclick=()=>{if(busy||savingFile)return;closeDialog('portable-dialog');status('已取消生成，未启用新密码本');};
   $('portable-dialog').oncancel=event=>{if(busy||savingFile)event.preventDefault();else status('已取消生成，未启用新密码本');};
-  $('portable-dialog').onclose=()=>{clearPortable();$('portable-name').value='';$('portable-state').textContent='';$('portable-filename').textContent='';$('portable-file').value='';$('portable-download-consent').checked=false;buttons();$('new-book').focus();};
+  $('portable-dialog').onclose=()=>{clearPortable();$('portable-name').value='';$('portable-state').textContent='';$('portable-filename').textContent='';$('portable-file').value='';$('portable-copy-data').value='';$('portable-copy-data').classList.add('hidden');buttons();$('new-book').focus();};
   $('import-book').onclick=()=>{
     if(busy)return;
-    if(typeof window.showOpenFilePicker!=='function'){$('book-file').click();return;}
+    if(android||wechat||typeof window.showOpenFilePicker!=='function'){$('book-file').click();return;}
     const types=[{description:'密码本文件',accept:{'application/json':['.itbook'],'text/plain':['.txt']}}];
     let choice;try{choice=window.showOpenFilePicker({multiple:false,types});}catch(error){if(nativeSaveUnavailable(error)){$('book-file').click();return;}status(error.message,'error');return;}
     return task('请选择密码本文件',async token=>{const [handle]=await choice;current(token);if(!handle)return;await register(await readHandle(handle),handle,token);status('密码本已导入','success');});
@@ -714,7 +646,7 @@ const InformationTranslator=(()=>{
     try{
       if(snapshot.length>2*1024*1024)throw new Error();const data=JSON.parse(snapshot);if(data?.v!==1||!Array.isArray(data.files)||data.files.length>200)throw new Error();
       const entries=[];for(const raw of data.files){const file=await API.Book.readFile(raw);current(token);if(entries.some(item=>item.file.id===file.id&&!sameBook(item.file,file)))throw new Error();if(!entries.some(item=>sameBook(item.file,file)))entries.push({raw,file,verified:false});}
-      if(!entries.length)return;legacy={snapshot,entries};renderLegacy();$('legacy-dialog').showModal();
+      if(!entries.length)return;legacy={snapshot,entries};renderLegacy();
     }catch{if(token===epoch)status('旧浏览器记录无法读取，请先保留原数据并确认密码本文件备份','error');}
   }
   function resetRuntime(){
@@ -725,8 +657,19 @@ const InformationTranslator=(()=>{
   window.addEventListener('pagehide',resetRuntime);
   window.addEventListener('pageshow',event=>{if(event.persisted)loadLegacy();});
   renderBooks();count();
-  if(!API.supported()){$('compat').classList.remove('hidden');for(const id of ['new-book','import-book','encode','decode'])$(id).disabled=true;}
-  else loadLegacy();
+  if(!API.supported()){$('compat').textContent='此浏览器未开放网页加密功能，请确认使用 HTTPS 地址';$('compat').classList.remove('hidden');for(const id of ['import-book','encode','decode'])$(id).disabled=true;}
+  else{$('compat').classList.add('hidden');loadLegacy();}
+})();
+</script>
+<script id="startup-status">'use strict';
+(function(){
+  var banner=document.getElementById('compat');
+  function report(){
+    if(banner.classList.contains('hidden'))return;
+    var available=window.crypto&&window.crypto.subtle&&window.crypto.getRandomValues;
+    banner.textContent=available?'页面未能加载，请联网刷新后重试':'此浏览器未开放网页加密功能，请确认使用 HTTPS 地址';
+  }
+  window.addEventListener('load',report);
 })();
 </script>
 </body></html>
