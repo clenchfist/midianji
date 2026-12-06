@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
 const root=path.resolve(__dirname);
 const icons=['icon-192.png','icon-512.png','apple-touch-icon.png'];
+const liteDownloadWorker=fs.readFileSync(path.join(root,'lite-download-worker.js'),'utf8');
 function build(sourceFile,out,appName,extra=[]){
 const allowed=new Set(['index.html','manifest.webmanifest','sw.js','.nojekyll',...icons,...extra]);
 fs.mkdirSync(out,{recursive:true});
@@ -27,6 +28,7 @@ const hashes=tag=>[...html.matchAll(new RegExp('<'+tag+'[^>]*>([\\s\\S]*?)</'+ta
 const csp="default-src 'none'; script-src "+hashes('script')+"; style-src "+hashes('style')+"; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
 html=html.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)/,(_,start,end)=>start+csp+end);
 const digest=createHash('sha256').update(html).update(manifestText).update('isolated-navigation-v2');
+digest.update(liteDownloadWorker);
 for(const icon of icons)digest.update(fs.readFileSync(path.join(root,icon)));
 const version=digest.digest('hex').slice(0,16);
 const worker=`'use strict';
@@ -35,11 +37,13 @@ const PREFIX='midianji-static-'+encodeURIComponent(BASE.pathname)+'-';
 const CACHE=PREFIX+'${version}';
 const INDEX=new URL('index.html',BASE).href;
 const ASSETS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'].map(path=>new URL(path,BASE).href);
+${liteDownloadWorker}
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=='GET'||url.origin!==BASE.origin||!url.pathname.startsWith(BASE.pathname))return;
+  if(serveLiteDownload(event,url))return;
   if(request.mode==='navigate'){
     if(url.pathname!==BASE.pathname&&url.pathname!==new URL(INDEX).pathname)return;
     event.respondWith((async()=>{

@@ -15,7 +15,7 @@ function setup(options={}){
       classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,on)=>{on=on===undefined?!classes.has(x):on;on?classes.add(x):classes.delete(x);return on;}},
       append(...items){children.push(...items);},replaceChildren(...items){children.splice(0,children.length,...items);},remove(){},
       querySelectorAll(selector){return children.flatMap(c=>[...(selector==='button'&&c.tag==='button'||selector.startsWith('.')&&c.className?.split(' ').includes(selector.slice(1))?[c]:[]),...c.querySelectorAll(selector)]);},
-      setAttribute(k,v){attributes[k]=v;},getAttribute:k=>attributes[k],addEventListener(){},contains:c=>children.includes(c),focus(){},select(){},
+      setAttribute(k,v){attributes[k]=v;},removeAttribute(k){delete attributes[k];},getAttribute:k=>attributes[k],addEventListener(){},contains:c=>children.includes(c),focus(){},select(){},
       click(){if(e.download)downloads.push({name:e.download,blob:blobs.get(e.href)});return e.onclick?.();},
       showModal(){e.open=true;},close(){e.open=false;e.onclose?.();}};return e;
   }
@@ -141,6 +141,22 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
     await s.get('new-book').onclick();
     assert(s.get('portable-dialog').open);assert.equal(h.raw,'');assert.equal(s.downloads.length,0);
     assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.storage.size,0);
+  });
+  await test('Android opens and prepares a book without a native dialog or a working save picker',async()=>{
+    for(const browser of ['Android 13','Android 13 MicroMessenger/8.0']){
+      const s=setup({userAgent:browser});let pickerCalls=0;
+      s.get('portable-dialog').showModal=undefined;
+      s.window.showSaveFilePicker=async()=>{pickerCalls++;throw Object.assign(Error('Blocked'),{name:'NotAllowedError'});};
+      await s.get('new-book').onclick();
+      assert(s.get('portable-dialog').open);
+      assert(s.get('portable-dialog').classList.contains('legacy-modal'));
+      assert.equal(pickerCalls,0);assert.equal(s.calls.filter(c=>c[0]==='create').length,1);
+      assert(s.get('portable-download-options').open);
+      await s.get('portable-share').onclick();
+      assert.equal(pickerCalls,1);assert(s.get('portable-share').classList.contains('hidden'));
+      assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+      s.get('portable-cancel').onclick();assert(!s.get('portable-dialog').open);assert.equal(s.downloads.length,0);
+    }
   });
   await test('iPad desktop mode shares a recognized text file and Safari Mac exposes location settings',async()=>{
     const agent='Mozilla/5.0 (Macintosh) Version/27.1 Safari/605.1.15';

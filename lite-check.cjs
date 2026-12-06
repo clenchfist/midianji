@@ -12,7 +12,7 @@ function page(store=new Map()){
       classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,force)=>{const add=force===undefined?!classes.has(x):force;add?classes.add(x):classes.delete(x);return add;}},
       append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=[...nodes];},
       querySelectorAll(selector){return this.children.flatMap(child=>[(selector==='button'?child.tag==='button':child.className.split(' ').includes(selector.slice(1)))?child:null,...child.querySelectorAll(selector)]).filter(Boolean);},
-      setAttribute(){},addEventListener(){},focus(){},select(){},contains(){return false;},click(){return this.onclick?.();},
+      setAttribute(){},removeAttribute(){},addEventListener(){},focus(){},select(){},contains(){return false;},click(){return this.onclick?.();},
       showModal(){this.open=true;},close(){this.open=false;this.onclose?.();},remove(){}};
   }
   const get=id=>{assert(elements.has(id),'Unknown UI element '+id);return elements.get(id);};

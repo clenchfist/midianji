@@ -6,7 +6,7 @@ function setup(userAgent=''){
   function element(id=''){
     const classes=new Set();return {id,value:'',textContent:'',className:'',disabled:false,dataset:{},files:[],
       classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,force)=>{const add=force===undefined?!classes.has(x):force;add?classes.add(x):classes.delete(x);return add;}},
-      style:{},replaceChildren(){},querySelectorAll(){return [];},append(){},remove(){},setAttribute(){},addEventListener(){},contains(){return false;},
+      style:{},replaceChildren(){},querySelectorAll(){return [];},append(){},remove(){},setAttribute(){},removeAttribute(name){delete this[name];},addEventListener(){},contains(){return false;},
       focus(){events.push('focus:'+id);},select(){events.push('select:'+id);},click(){events.push('click:'+id);if(this.download)downloads.push({name:this.download,blob:blobs.get(this.href)});},showModal(){this.open=true;},close(){this.open=false;this.onclose?.();}};
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element(id));return elements.get(id);};
@@ -135,6 +135,23 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     await s.get('new-book').onclick();await s.get('export-book').onclick();s.get('save-download').onclick();
     assert(s.get('save-dialog').open);assert.equal(s.downloads[0].name,'测试本.itbook.txt');
     assert.equal(s.downloads[0].blob.type,'text/plain');assert.equal(JSON.parse(await s.downloads[0].blob.text()).seed,'fixture');
+  });
+  await test('Android can open export without native dialog support and save into a chosen directory',async()=>{
+    const s=setup('Mozilla/5.0 (Linux; Android 14)');
+    s.get('save-dialog').showModal=undefined;
+    let raw='',calls=0;
+    const handle={getFile:async()=>new Blob([raw]),createWritable:async()=>({
+      write:async blob=>{raw=await blob.text();},close:async()=>{}
+    })};
+    s.window.showDirectoryPicker=async()=>{calls++;return {getFileHandle:async(name,options)=>{
+      assert.equal(name,'测试本.itbook');
+      if(!options?.create)throw Object.assign(Error('Missing'),{name:'NotFoundError'});
+      return handle;
+    }};};
+    await s.get('new-book').onclick();await s.get('export-book').onclick();
+    assert(s.get('save-dialog').open);assert(!s.get('save-directory').classList.contains('hidden'));
+    await s.get('save-directory').onclick();assert.equal(calls,1);
+    assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,0);assert(!s.get('save-dialog').open);
   });
   await test('an Android WebView can move an existing book to another browser when file operations are blocked',async()=>{
     const s=setup('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0');
