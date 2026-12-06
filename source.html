@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="密电机，本机生成密码本，手动导入后加密与解密">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YJncQ8f+WqS+ONd/rw+uh2j2kxCsMNdO9bWqlVdfqOo=' 'sha256-Ctp+CVfm7JUxiCXqqwMwQLOwyCCcbTBkzvl3XgwTnic='; style-src 'sha256-m3ui7M8Co77iC1oR6YauScgSjWDd8x5idGy0BXKiX0g='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YJncQ8f+WqS+ONd/rw+uh2j2kxCsMNdO9bWqlVdfqOo=' 'sha256-SXqeJIx7LGZddREy/Rv7rXnYcKka34TLHXipeZckbI0='; style-src 'sha256-M8GIZJcdCBRIsZWbR9gUM7VuBTnLqcsx4hyEJSS8IH8='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
 <title>密电机</title><style>:root{color-scheme:light;--ink:#2b3844;--muted:#707d89;--line:#d3dae1;--accent:#506982;font-family:"SimSun","宋体","Songti SC",STSong,serif;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;background:#f2f4f6;color:var(--ink);font-size:15px;line-height:1.5}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.43}button,input,textarea,summary{outline-offset:3px}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #7992a9}.hidden{display:none!important}
 .app{width:min(100%,1368px);height:100dvh;min-height:520px;margin:0 auto;padding:12px 24px 8px;display:flex;flex-direction:column;gap:12px}.header{display:flex;align-items:center;flex:none;height:30px}.identity{display:flex;align-items:center;gap:14px}.app-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:#587088;background:#dfe7ef;font-size:24px;line-height:1}h1{font-size:21px;font-weight:600;margin:0}.credentials{flex:none;background:#f1efeb;border:1px solid #d8d1c7;border-radius:10px;padding:8px 16px 12px}.credential-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}.field-heading{font-size:17px;font-weight:600;color:#43596f}.book-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}.book-picker{position:relative;flex:0 1 auto;width:280px;max-width:100%;min-width:0}.book-select{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:34px;padding:3px 12px;border:1px solid #bccaD8;background:#fbfcfe;border-radius:6px;color:var(--ink);font-size:15px;text-align:left}.book-select #book-selected-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.book-caret{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;color:#677a8c;line-height:0}.book-caret svg{display:block;width:18px;height:18px}.book-select[aria-expanded=true] .book-caret{transform:rotate(180deg)}.book-list{position:absolute;z-index:20;top:calc(100% + 5px);left:0;width:max(100%,280px);max-width:calc(100vw - 64px);max-height:260px;overflow:auto;border:1px solid #bccad8;background:#fff;border-radius:7px;padding:5px;box-shadow:0 6px 20px #27303e18}.book-item{display:flex;align-items:center;gap:8px;border-radius:4px;padding:3px 5px}.book-item:hover{background:#f5f7fa}.book-item.is-current{background:#edf2f8}.book-choice{flex:1;min-width:0;background:transparent;border:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 5px;font-size:15px;color:var(--ink)}.book-remove{flex-shrink:0;border:1px solid #a5635c;border-radius:4px;background:#a5635c;color:#fff;padding:3px 9px;font-size:14px}.book-remove:hover{background:#8f514a}.book-actions{display:flex;gap:8px;flex:none}.book-actions .button{height:34px;padding:3px 12px}.book-actions #new-book{width:144px;background:#506982;border-color:#506982;color:#fff}.book-actions #import-book{width:116px;background:#e2ece6;border-color:#c1d3c9;color:#3f5d4d}.book-actions #rename-book{width:88px;background:#e9e5ef;border-color:#d3c9de;color:#665778}
@@ -13,36 +13,61 @@ dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overfl
 @media(pointer:coarse){.button,.book-select,.book-choice,.help summary{min-height:44px}.book-actions .button{height:44px}.panel-actions{height:64px}.book-remove{min-height:36px}.credential-heading{margin-bottom:9px}.rename-row input,.save-name{font-size:16px}}
 .file-caption{margin-top:8px;overflow-wrap:anywhere}dialog .save-note{margin-top:12px;font-size:14px;color:#78818c}dialog .save-state{margin-top:12px;min-height:24px;color:#486655}.dialog-actions .button{max-width:100%;white-space:normal;height:auto;min-height:32px}#portable-dialog .dialog-actions{gap:8px}#portable-dialog .save-name{font-size:16px}.compat-download{margin-top:14px;border:1px solid #d9d2c7;border-radius:6px;padding:9px 10px;background:#faf8f4}.compat-download summary{cursor:pointer;color:#6e6252}.compat-download p{margin-top:8px;font-size:14px}.download-consent{display:flex;align-items:flex-start;gap:7px;font-size:14px;line-height:21px;margin:10px 0}.download-consent input{flex:none;width:16px;height:16px;margin-top:3px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Shared compact layout, 2026-12 */
+.app{gap:10px;padding-top:10px;padding-bottom:8px}.header{height:28px}.identity{gap:10px}h1{font-size:21px}.app-icon{width:26px;height:26px;font-size:22px}.lite-badge{font-size:13px;font-weight:400;letter-spacing:.3px;color:#617464;background:#e5ece6;border:1px solid #cbd7ce;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.credentials{padding:8px 14px 10px;background:#f2f1ee}.credential-heading{margin-bottom:5px}.field-heading{font-size:16px}.book-row{justify-content:flex-start;gap:10px 16px}.book-picker{max-width:420px;flex:1 1 260px}.book-actions{margin-left:auto;flex-wrap:nowrap}.book-choice{white-space:normal;overflow-wrap:anywhere;line-height:1.45}.book-item{align-items:center}.book-list{max-width:min(500px,calc(100vw - 60px))}.book-select{height:34px}.book-caret{transition:transform .12s ease}
+.editor-grid{gap:16px;min-height:180px}.panel{padding:0 12px;background:#f2f6fa;border-color:#c4d1dd;border-radius:9px}.panel.result-panel{background:#f3f7f3;border-color:#c8d6ca}.panel-heading{height:36px;padding:4px 2px}.panel-heading label{font-size:17px}.count,.result-type{font-size:14px}.panel-actions{height:52px;padding:8px 0 10px;gap:9px}.button{height:34px;border-radius:5px;font-size:15px;gap:6px;transition:background-color .12s,border-color .12s}.button:hover:not(:disabled){filter:brightness(.96)}.button:active:not(:disabled){filter:brightness(.90)}.button.neutral{background:#f0eeea;color:#756c60}.button:disabled{opacity:.48}.panel textarea{padding:3px 8px;line-height:21px;font-size:17px;letter-spacing:normal}
+.status{height:22px;min-height:22px;margin:0;padding:1px 2px;overflow:auto;white-space:nowrap;font-size:14px;flex:none}.result-panel .panel-actions{padding-top:4px;height:46px}.panel:not(.result-panel) .panel-actions{height:68px;align-content:end;padding-top:24px}.help summary{height:26px}footer{font-size:14px;min-height:20px}.copy-toast{bottom:auto;max-width:calc(100vw - 24px);padding:6px 13px;font-size:14px;transform:translate(-50%,-100%)}
+.jump-result{display:none;background:transparent;border:0;color:#527463;font-size:14px;padding:2px 0;white-space:nowrap}.heading-meta{display:flex;align-items:center;gap:12px}
+.button.icon:before{content:'';width:13px;height:13px;flex:none;background:currentColor;mask:var(--icon) center/contain no-repeat;-webkit-mask:var(--icon) center/contain no-repeat}
+@media(max-width:760px){.app{height:auto;padding:12px;gap:10px}.book-row{gap:10px}.book-picker{max-width:none;flex-basis:100%}.book-actions{margin:0;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.book-actions .button{width:100%!important;min-width:0}.credentials{padding:9px 10px 10px}.editor-grid{gap:12px}.panel{min-height:340px;padding:0 10px}.panel textarea{height:240px}.panel-heading{height:40px}.panel-actions{gap:7px}.panel:not(.result-panel) .panel-actions{height:58px;padding-top:8px}.result-panel .panel-actions{height:50px;padding-top:4px}.jump-result:not(:disabled){display:inline-flex}.jump-result:disabled{display:none}.storage-state{font-size:13px}.panel-actions .button{font-size:15px;padding:3px 4px}}
+@media(pointer:coarse){.button,.book-select,.book-choice{min-height:44px}.book-actions .button{height:44px}.panel:not(.result-panel) .panel-actions{height:66px}.result-panel .panel-actions{height:58px}.jump-result{min-height:32px}}
+@media(prefers-reduced-motion:reduce){.button,.book-caret{transition:none}}
+#new-book{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%202v12M2%208h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#import-book{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%201v9M4%206l4%204%204-4M2%2011v4h12v-4%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#rename-book{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M3%2011l8-8%202%202-8%208-3%201z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#copy{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5%205h9v9H5zM2%2011V2h9%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#download-text{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%201v9M4%206l4%204%204-4M2%2014h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+
+.credential-heading{flex-wrap:wrap;column-gap:10px;row-gap:3px}.field-heading{flex:none}.credential-heading .storage-state,.credential-heading #legacy-open{margin-left:auto}.credential-heading #book-status:empty{display:none}.credentials:has(#book-status:not(:empty)) .credential-heading #book-storage{display:none}
+.local-status,.status{display:block;height:22px;min-height:22px;min-width:0;font-size:14px;line-height:20px;margin:0;padding:1px 2px;overflow:auto;white-space:nowrap;color:#647384;flex:none}.local-status.error,.status.error{color:#9f4744}.local-status.success,.status.success{color:#3e6b4d}.status.is-local{opacity:0;pointer-events:none}.input-status:empty{visibility:hidden}
+.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:46px;padding:4px 0 8px;align-content:center}.panel-actions{position:relative}.copy-toast{position:absolute;left:0;top:0;bottom:auto;transform:translateY(-100%);white-space:nowrap}
+.book-actions #new-book{background:#e5edf5;border-color:#c4d3e2;color:#415d78}.book-picker{flex:0 1 auto;min-width:min(230px,100%)}.book-list{width:min(440px,calc(100vw - 58px));min-width:100%}.book-select{gap:7px}
+.help summary:before{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);margin:0 4px 0 2px}.help[open] summary:before{transform:rotate(135deg)}
+@media(min-width:761px){.credentials{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px}.credential-heading{display:contents}.credential-heading .field-heading{grid-column:1;grid-row:1}.credential-heading #legacy-open,.credential-heading #book-storage,.credential-heading #book-status{grid-column:2;grid-row:2;justify-self:end}.book-row{grid-column:2;grid-row:1;min-width:0}.rename-row{grid-column:1/-1}.credentials:has(#book-status:not(:empty)) .credential-heading #legacy-open:not(.hidden){grid-column:1;justify-self:start}}
+@media(max-width:760px){.book-picker{flex-basis:100%}.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:50px;padding:4px 0 12px}.panel{min-height:354px}.panel textarea{height:240px}.heading-meta{gap:8px}.panel .button.icon:before{display:none}.credential-heading #book-status{flex:1;text-align:right}}
+@media(pointer:coarse){.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:58px;padding:4px 0 10px}}
 </style></head><body>
 <main class="app">
 <header class="header"><div class="identity"><span class="app-icon" aria-hidden="true">⇄</span><h1>密电机</h1></div></header>
 <noscript><p class="notice">请允许此文件运行 JavaScript，才能使用加密功能</p></noscript>
 <p id="compat" class="notice hidden" role="alert">当前环境不支持此工具，请用新版 Safari、Edge、Chrome 或 Firefox 打开</p>
 <section class="credentials" aria-labelledby="book-heading">
-<div class="credential-heading"><span class="field-heading" id="book-heading">当前密码本</span><button class="text-button hidden" id="legacy-open" type="button">处理旧记录</button></div>
+<div class="credential-heading"><span class="field-heading" id="book-heading">当前密码本</span><button class="text-button hidden" id="legacy-open" type="button">处理旧记录</button><span class="local-status" id="book-status" aria-hidden="true"></span></div>
 <div class="book-row"><div class="book-picker" id="book-picker">
 <button class="book-select" id="book-select" type="button" aria-labelledby="book-heading book-selected-name" aria-expanded="false" aria-controls="book-list" disabled><span id="book-selected-name">尚未选择密码本</span><span class="book-caret" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 <div class="book-list hidden" id="book-list" role="group" aria-label="密码本列表"></div></div>
-<div class="book-actions"><button class="button" id="new-book" type="button">生成新密码本</button><button class="button" id="import-book" type="button">导入密码本</button><button class="button" id="rename-book" type="button" disabled>重命名</button></div></div>
+<div class="book-actions"><button class="button icon" id="new-book" type="button">生成新密码本</button><button class="button icon" id="import-book" type="button">导入密码本</button><button class="button icon" id="rename-book" type="button" disabled>重命名</button></div></div>
 <input type="file" id="book-file" class="hidden" aria-label="选择密码本文件">
 <div class="rename-row hidden" id="rename-row"><label for="book-name">密码本名称</label><input id="book-name" maxlength="80" autocomplete="off"><button class="button" id="rename-confirm" type="button">保存</button><button class="button neutral" id="cancel-name" type="button">取消</button></div>
 </section>
 <div class="editor-grid">
-<section class="panel" aria-labelledby="input-label"><div class="panel-heading"><label for="input" id="input-label">待处理内容</label><span class="count" id="input-count">0 字符</span></div>
+<section class="panel" aria-labelledby="input-label"><div class="panel-heading"><label for="input" id="input-label">待处理内容</label><div class="heading-meta"><span class="count" id="input-count">0 字符</span><button type="button" class="jump-result" id="view-result" disabled>查看结果</button></div></div>
 <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="待处理内容"></textarea>
+<p class="local-status input-status" id="input-status" aria-hidden="true"></p>
 <div class="panel-actions"><button class="button primary" id="encode" type="button">信息加密</button><button class="button decode-action" id="decode" type="button">密文翻译</button><button class="button neutral" id="clear-text" type="button">清空内容</button></div></section>
 <section class="panel result-panel" aria-labelledby="output-label"><div class="panel-heading"><label for="output" id="output-label">处理结果</label><span class="result-type" id="result-type"></span></div>
 <textarea id="output" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="处理结果"></textarea>
-<div class="panel-actions"><button class="button" id="copy" type="button" disabled>复制结果</button><button class="button soft-green" id="download-text" type="button" disabled>下载文本</button><button class="button neutral" id="reverse" type="button" disabled>反向处理</button></div></section>
+<p class="status" id="status" role="status" aria-live="polite"></p><div class="panel-actions"><div class="copy-toast hidden" id="copy-toast" role="status" aria-live="polite">已复制</div><button class="button icon" id="copy" type="button" disabled>复制结果</button><button class="button soft-green icon" id="download-text" type="button" disabled>下载文本</button><button class="button neutral" id="reverse" type="button" disabled>反向处理</button></div></section>
 </div>
-<p class="status" id="status" role="status" aria-live="polite"></p>
+
 <details class="help" id="help"><summary>使用说明</summary><div class="help-body">
     <p>请单独妥善保管密码本，不要与密文一同公开，任何持有同一份密码本的人都可以加密和解密</p>
     <p>支持简繁体、生僻字、简单图形符号，单条原文最多 20,000 字符，一个普通汉字、英文字母、数字、标点或空格＝1字符</p>
   </div></details>
 <footer>离线运行<span>内容只在本机处理</span></footer>
 </main>
-<div class="copy-toast hidden" id="copy-toast" role="status" aria-live="polite">已复制</div>
 <dialog id="save-dialog" aria-labelledby="save-title" aria-describedby="save-description"><h2 id="save-title">保存文本</h2><p id="save-description"></p><label class="save-label" for="save-name">文件名</label><input class="save-name" id="save-name" maxlength="120" autocomplete="off"><div class="dialog-actions"><button class="button neutral" id="cancel-save" type="button">取消</button><button class="button hidden" id="share-file" type="button">选择保存方式</button><button class="button primary" id="save-download" type="button">下载文件</button></div></dialog>
 <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">删除记录</h2><p id="delete-description"></p><div class="dialog-actions"><button class="button" id="cancel-delete" type="button">取消</button><button class="button danger" id="confirm-delete" type="button">删除</button></div></dialog>
 <dialog id="legacy-dialog" aria-labelledby="legacy-title"><h2 id="legacy-title">迁移旧密码本</h2><p id="legacy-description"></p><div id="legacy-list" class="legacy-list"></div><input type="file" id="legacy-file" class="hidden" aria-label="选择旧密码本文件核对"><div class="dialog-actions"><button class="button" id="legacy-later" type="button">稍后处理</button><button class="button primary" id="legacy-clear" type="button" disabled>清除已核对的旧记录</button></div></dialog>
@@ -199,7 +224,22 @@ const InformationTranslator=(()=>{
   const canChooseDirectory=()=>typeof window.showDirectoryPicker==='function';
   const sameBook=(a,b)=>a.id===b.id&&a.seed===b.seed;
   function current(token){if(token!==epoch)throw Object.assign(new Error('操作已取消'),{name:'AbortError'});}
-  const status=(text,type='')=>{$('status').textContent=text;$('status').className='status '+type;};
+  let statusTarget='result';
+  $('view-result').onclick=()=>{
+    const output=$('output');
+    output.scrollIntoView?.({block:'center',behavior:'auto'});
+    output.focus({preventScroll:true});
+  };
+  function status(text,type='',target=statusTarget){
+    const node=$('status'),book=$('book-status'),input=$('input-status');
+    node.textContent=text;
+    node.className='status '+type+(target==='result'?'':' is-local');
+    book.textContent=target==='book'?text:'';
+    book.className='local-status '+type;
+    input.textContent=target==='input'?text:'';
+    input.className='local-status input-status '+type;
+    $('view-result').disabled=!$('output').value;
+  }
   function dropCache(){cached?.destroy();cached=null;}
   function buttons(){
     const locked=busy||savingFile;
@@ -224,7 +264,7 @@ const InformationTranslator=(()=>{
   function renderBooks(){
     const list=$('book-list');list.replaceChildren();
     const name=active()?.name||'尚未选择密码本';$('book-selected-name').textContent=name;$('book-select').title=name;
-    $('book-picker').style.width=Math.min(900,Math.max(280,[...name].length*15+52))+'px';
+    $('book-picker').style.width=Math.min(420,Math.max(260,[...name].length*15+52))+'px';
     for(const record of records){
       const row=document.createElement('div'),choice=document.createElement('button'),remove=document.createElement('button');
       row.className='book-item'+(record.id===activeId?' is-current':'');
@@ -238,9 +278,10 @@ const InformationTranslator=(()=>{
   function count(){$('input-count').textContent=[...$('input').value].length.toLocaleString()+' 字符';}
   function clearResult(){$('output').value='';$('result-type').textContent='';buttons();}
   async function task(text,action){
-    if(busy)return;const token=epoch,previous=$('status').textContent;closeBookMenu();busy=true;buttons();status(text);
+    if(busy)return;const token=epoch,previous=$('status').textContent;closeBookMenu();busy=true;buttons();statusTarget=text.includes('密码本')||text.includes('旧记录')?'book':text==='正在加密'||text==='正在解密'?'input':'result';
+    status(text);
     try{await action(token);}catch(error){if(token===epoch){if(error?.name!=='AbortError')status(error?.message||'操作未完成，请重试','error');else status(previous);}}
-    finally{if(token===epoch){busy=false;renderBooks();}}
+    finally{if(token===epoch){busy=false;statusTarget='result';renderBooks();}}
   }
   async function readText(file){
     if(typeof file.text==='function')return file.text();
@@ -426,7 +467,7 @@ const InformationTranslator=(()=>{
       if(!text)throw new Error(action==='encode'?'请先输入要加密的内容':'请先粘贴要解密的密文');
       if(!active())throw new Error('请先生成、导入或手动选择密码本');
       const engine=await selectBook(activeId,token),result=action==='encode'?await engine.encode(text):await engine.decode(text);current(token);$('output').value=result;
-      lastAction=action;$('result-type').textContent=action==='encode'?'密文':'原文';status(action==='encode'?'加密完成':'解密完成','success');
+      lastAction=action;$('result-type').textContent=action==='encode'?'密文':'原文';status(action==='encode'?'加密完成':'解密完成','success','result');
     });
   }
   $('encode').onclick=()=>run('encode');$('decode').onclick=()=>run('decode');

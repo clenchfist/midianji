@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="密电机 Lite，精简字母数字密文，密码本保存在当前浏览器">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o0AJIuz3jlmQ7UxwpG6z+w5cw6kWovONQGJT9uugpH8=' 'sha256-0dvz8EzBO4baX9qwCwi4OCq4uq6AjOjKQZyKU5Ft0+I='; style-src 'sha256-KvsH/IB7GmYY7esryMc6m9qbB9NIFhNLqNADqSBDT/Y='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/STZxM+Q4hVwcEEQPqGvKXHboDdaaE0o9HLdHwU3wHc=' 'sha256-z2MED7HoO8A24huPFza2M51g+2M2BfBPg7NWfRAT8BY='; style-src 'sha256-Sc+EUfuF4E0OEI/zIi0iBkSYDLGuiElUTEptsWJlv5Y='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
 <title>密电机 Lite</title><style>:root{color-scheme:light;--ink:#2b3844;--muted:#707d89;--line:#d3dae1;--accent:#506982;font-family:"SimSun","宋体","Songti SC",STSong,serif;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;background:#f2f4f6;color:var(--ink);font-size:15px;line-height:1.5}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.43}button,input,textarea,summary{outline-offset:3px}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #7992a9}.hidden{display:none!important}
 .app{width:min(100%,1368px);height:100dvh;min-height:520px;margin:0 auto;padding:12px 24px 8px;display:flex;flex-direction:column;gap:12px}.header{display:flex;align-items:center;flex:none;height:30px}.identity{display:flex;align-items:center;gap:14px}.app-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:#587088;background:#dfe7ef;font-size:24px;line-height:1}h1{font-size:21px;font-weight:600;margin:0}.credentials{flex:none;background:#f1efeb;border:1px solid #d8d1c7;border-radius:10px;padding:8px 16px 12px}.credential-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}.field-heading{font-size:17px;font-weight:600;color:#43596f}.book-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}.book-picker{position:relative;flex:0 1 auto;width:280px;max-width:100%;min-width:0}.book-select{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:34px;padding:3px 12px;border:1px solid #bccaD8;background:#fbfcfe;border-radius:6px;color:var(--ink);font-size:15px;text-align:left}.book-select #book-selected-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.book-caret{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;color:#677a8c;line-height:0}.book-caret svg{display:block;width:18px;height:18px}.book-select[aria-expanded=true] .book-caret{transform:rotate(180deg)}.book-list{position:absolute;z-index:20;top:calc(100% + 5px);left:0;width:max(100%,280px);max-width:calc(100vw - 64px);max-height:260px;overflow:auto;border:1px solid #bccad8;background:#fff;border-radius:7px;padding:5px;box-shadow:0 6px 20px #27303e18}.book-item{display:flex;align-items:center;gap:8px;border-radius:4px;padding:3px 5px}.book-item:hover{background:#f5f7fa}.book-item.is-current{background:#edf2f8}.book-choice{flex:1;min-width:0;background:transparent;border:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 5px;font-size:15px;color:var(--ink)}.book-remove{flex-shrink:0;border:1px solid #a5635c;border-radius:4px;background:#a5635c;color:#fff;padding:3px 9px;font-size:14px}.book-remove:hover{background:#8f514a}.book-actions{display:flex;gap:8px;flex:none}.book-actions .button{height:34px;padding:3px 12px}.book-actions #new-book{width:144px;background:#506982;border-color:#506982;color:#fff}.book-actions #import-book{width:116px;background:#e2ece6;border-color:#c1d3c9;color:#3f5d4d}.book-actions #rename-book{width:88px;background:#e9e5ef;border-color:#d3c9de;color:#665778}
@@ -17,36 +17,62 @@ dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overfl
 .book-actions #export-book{width:116px;background:#eee9de;border-color:#d9cfb9;color:#736548}
 .storage-state{font-size:14px;color:#7b8490;text-align:right}.storage-state.warning{color:#ad4d49}
 @media(max-width:760px){.book-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.storage-state{font-size:13px}.credential-heading{gap:8px}}
+
+/* Shared compact layout, 2026-12 */
+.app{gap:10px;padding-top:10px;padding-bottom:8px}.header{height:28px}.identity{gap:10px}h1{font-size:21px}.app-icon{width:26px;height:26px;font-size:22px}.lite-badge{font-size:13px;font-weight:400;letter-spacing:.3px;color:#617464;background:#e5ece6;border:1px solid #cbd7ce;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.credentials{padding:8px 14px 10px;background:#f2f1ee}.credential-heading{margin-bottom:5px}.field-heading{font-size:16px}.book-row{justify-content:flex-start;gap:10px 16px}.book-picker{max-width:420px;flex:1 1 260px}.book-actions{margin-left:auto;flex-wrap:nowrap}.book-choice{white-space:normal;overflow-wrap:anywhere;line-height:1.45}.book-item{align-items:center}.book-list{max-width:min(500px,calc(100vw - 60px))}.book-select{height:34px}.book-caret{transition:transform .12s ease}
+.editor-grid{gap:16px;min-height:180px}.panel{padding:0 12px;background:#f2f6fa;border-color:#c4d1dd;border-radius:9px}.panel.result-panel{background:#f3f7f3;border-color:#c8d6ca}.panel-heading{height:36px;padding:4px 2px}.panel-heading label{font-size:17px}.count,.result-type{font-size:14px}.panel-actions{height:52px;padding:8px 0 10px;gap:9px}.button{height:34px;border-radius:5px;font-size:15px;gap:6px;transition:background-color .12s,border-color .12s}.button:hover:not(:disabled){filter:brightness(.96)}.button:active:not(:disabled){filter:brightness(.90)}.button.neutral{background:#f0eeea;color:#756c60}.button:disabled{opacity:.48}.panel textarea{padding:3px 8px;line-height:21px;font-size:17px;letter-spacing:normal}
+.status{height:22px;min-height:22px;margin:0;padding:1px 2px;overflow:auto;white-space:nowrap;font-size:14px;flex:none}.result-panel .panel-actions{padding-top:4px;height:46px}.panel:not(.result-panel) .panel-actions{height:68px;align-content:end;padding-top:24px}.help summary{height:26px}footer{font-size:14px;min-height:20px}.copy-toast{bottom:auto;max-width:calc(100vw - 24px);padding:6px 13px;font-size:14px;transform:translate(-50%,-100%)}
+.jump-result{display:none;background:transparent;border:0;color:#527463;font-size:14px;padding:2px 0;white-space:nowrap}.heading-meta{display:flex;align-items:center;gap:12px}
+.button.icon:before{content:'';width:13px;height:13px;flex:none;background:currentColor;mask:var(--icon) center/contain no-repeat;-webkit-mask:var(--icon) center/contain no-repeat}
+@media(max-width:760px){.app{height:auto;padding:12px;gap:10px}.book-row{gap:10px}.book-picker{max-width:none;flex-basis:100%}.book-actions{margin:0;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.book-actions .button{width:100%!important;min-width:0}.credentials{padding:9px 10px 10px}.editor-grid{gap:12px}.panel{min-height:340px;padding:0 10px}.panel textarea{height:240px}.panel-heading{height:40px}.panel-actions{gap:7px}.panel:not(.result-panel) .panel-actions{height:58px;padding-top:8px}.result-panel .panel-actions{height:50px;padding-top:4px}.jump-result:not(:disabled){display:inline-flex}.jump-result:disabled{display:none}.storage-state{font-size:13px}.panel-actions .button{font-size:15px;padding:3px 4px}}
+@media(pointer:coarse){.button,.book-select,.book-choice{min-height:44px}.book-actions .button{height:44px}.panel:not(.result-panel) .panel-actions{height:66px}.result-panel .panel-actions{height:58px}.jump-result{min-height:32px}}
+@media(prefers-reduced-motion:reduce){.button,.book-caret{transition:none}}
+#new-book{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%202v12M2%208h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#import-book{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%201v9M4%206l4%204%204-4M2%2011v4h12v-4%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#export-book{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2011V1M4%205l4-4%204%204M2%2011v4h12v-4%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#rename-book{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M3%2011l8-8%202%202-8%208-3%201z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#copy{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5%205h9v9H5zM2%2011V2h9%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#download-text{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%201v9M4%206l4%204%204-4M2%2014h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+
+.credential-heading{flex-wrap:wrap;column-gap:10px;row-gap:3px}.field-heading{flex:none}.credential-heading .storage-state,.credential-heading #legacy-open{margin-left:auto}.credential-heading #book-status:empty{display:none}.credentials:has(#book-status:not(:empty)) .credential-heading #book-storage{display:none}
+.local-status,.status{display:block;height:22px;min-height:22px;min-width:0;font-size:14px;line-height:20px;margin:0;padding:1px 2px;overflow:auto;white-space:nowrap;color:#647384;flex:none}.local-status.error,.status.error{color:#9f4744}.local-status.success,.status.success{color:#3e6b4d}.status.is-local{opacity:0;pointer-events:none}.input-status:empty{visibility:hidden}
+.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:46px;padding:4px 0 8px;align-content:center}.panel-actions{position:relative}.copy-toast{position:absolute;left:0;top:0;bottom:auto;transform:translateY(-100%);white-space:nowrap}
+.book-actions #new-book{background:#e5edf5;border-color:#c4d3e2;color:#415d78}.book-picker{flex:0 1 auto;min-width:min(230px,100%)}.book-list{width:min(440px,calc(100vw - 58px));min-width:100%}.book-select{gap:7px}
+.help summary:before{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);margin:0 4px 0 2px}.help[open] summary:before{transform:rotate(135deg)}
+@media(min-width:761px){.credentials{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px}.credential-heading{display:contents}.credential-heading .field-heading{grid-column:1;grid-row:1}.credential-heading #legacy-open,.credential-heading #book-storage,.credential-heading #book-status{grid-column:2;grid-row:2;justify-self:end}.book-row{grid-column:2;grid-row:1;min-width:0}.rename-row{grid-column:1/-1}.credentials:has(#book-status:not(:empty)) .credential-heading #legacy-open:not(.hidden){grid-column:1;justify-self:start}}
+@media(max-width:760px){.book-picker{flex-basis:100%}.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:50px;padding:4px 0 12px}.panel{min-height:354px}.panel textarea{height:240px}.heading-meta{gap:8px}.panel .button.icon:before{display:none}.credential-heading #book-status{flex:1;text-align:right}}
+@media(pointer:coarse){.panel:not(.result-panel) .panel-actions,.result-panel .panel-actions{height:58px;padding:4px 0 10px}}
 </style></head><body>
 <main class="app">
-<header class="header"><div class="identity"><span class="app-icon" aria-hidden="true">⇄</span><h1>密电机 Lite</h1></div></header>
+<header class="header"><div class="identity"><span class="app-icon" aria-hidden="true">⇄</span><h1>密电机 <span class="lite-badge">Lite</span></h1></div></header>
 <noscript><p class="notice">请允许此文件运行 JavaScript，才能使用加密功能</p></noscript>
 <p id="compat" class="notice hidden" role="alert">当前环境不支持此工具，请用新版 Safari、Edge、Chrome 或 Firefox 打开</p>
 <section class="credentials" aria-labelledby="book-heading">
-<div class="credential-heading"><span class="field-heading" id="book-heading">当前密码本</span><span class="storage-state" id="book-storage"></span></div>
+<div class="credential-heading"><span class="field-heading" id="book-heading">当前密码本</span><span class="storage-state" id="book-storage"></span><span class="local-status" id="book-status" aria-hidden="true"></span></div>
 <div class="book-row"><div class="book-picker" id="book-picker">
 <button class="book-select" id="book-select" type="button" aria-labelledby="book-heading book-selected-name" aria-expanded="false" aria-controls="book-list" disabled><span id="book-selected-name">尚未选择密码本</span><span class="book-caret" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 <div class="book-list hidden" id="book-list" role="group" aria-label="密码本列表"></div></div>
-<div class="book-actions"><button class="button" id="new-book" type="button">生成新密码本</button><button class="button" id="import-book" type="button">导入密码本</button><button class="button" id="export-book" type="button" disabled>导出密码本</button><button class="button" id="rename-book" type="button" disabled>重命名</button></div></div>
+<div class="book-actions"><button class="button icon" id="new-book" type="button">生成新密码本</button><button class="button icon" id="import-book" type="button">导入密码本</button><button class="button icon" id="export-book" type="button" disabled>导出密码本</button><button class="button icon" id="rename-book" type="button" disabled>重命名</button></div></div>
 <input type="file" id="book-file" class="hidden" aria-label="选择密码本文件">
 <div class="rename-row hidden" id="rename-row"><label for="book-name">密码本名称</label><input id="book-name" maxlength="80" autocomplete="off"><button class="button" id="rename-confirm" type="button">保存</button><button class="button neutral" id="cancel-name" type="button">取消</button></div>
 </section>
 <div class="editor-grid">
-<section class="panel" aria-labelledby="input-label"><div class="panel-heading"><label for="input" id="input-label">待处理内容</label><span class="count" id="input-count">0 字符</span></div>
+<section class="panel" aria-labelledby="input-label"><div class="panel-heading"><label for="input" id="input-label">待处理内容</label><div class="heading-meta"><span class="count" id="input-count">0 字符</span><button type="button" class="jump-result" id="view-result" disabled>查看结果</button></div></div>
 <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="待处理内容"></textarea>
+<p class="local-status input-status" id="input-status" aria-hidden="true"></p>
 <div class="panel-actions"><button class="button primary" id="encode" type="button">信息加密</button><button class="button decode-action" id="decode" type="button">密文翻译</button><button class="button neutral" id="clear-text" type="button">清空内容</button></div></section>
 <section class="panel result-panel" aria-labelledby="output-label"><div class="panel-heading"><label for="output" id="output-label">处理结果</label><span class="result-type" id="result-type"></span></div>
 <textarea id="output" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="处理结果"></textarea>
-<div class="panel-actions"><button class="button" id="copy" type="button" disabled>复制结果</button><button class="button soft-green" id="download-text" type="button" disabled>下载文本</button><button class="button neutral" id="reverse" type="button" disabled>反向处理</button></div></section>
+<p class="status" id="status" role="status" aria-live="polite"></p><div class="panel-actions"><div class="copy-toast hidden" id="copy-toast" role="status" aria-live="polite">已复制</div><button class="button icon" id="copy" type="button" disabled>复制结果</button><button class="button soft-green icon" id="download-text" type="button" disabled>下载文本</button><button class="button neutral" id="reverse" type="button" disabled>反向处理</button></div></section>
 </div>
-<p class="status" id="status" role="status" aria-live="polite"></p>
+
 <details class="help" id="help"><summary>使用说明</summary><div class="help-body">
     <p>请单独妥善保管密码本，不要与密文一同公开，任何持有同一份密码本的人都可以加密和解密</p>
     <p>支持简繁体、生僻字、简单图形符号，单条原文最多 20,000 字符，一个普通汉字、英文字母、数字、标点或空格＝1字符</p>
   </div></details>
 <footer>离线运行<span>内容只在本机处理</span></footer>
 </main>
-<div class="copy-toast hidden" id="copy-toast" role="status" aria-live="polite">已复制</div>
 <dialog id="save-dialog" aria-labelledby="save-title" aria-describedby="save-description"><h2 id="save-title">保存文本</h2><p id="save-description"></p><label class="save-label" for="save-name">文件名</label><input class="save-name" id="save-name" maxlength="120" autocomplete="off"><div class="dialog-actions"><button class="button neutral" id="cancel-save" type="button">取消</button><button class="button hidden" id="share-file" type="button">选择保存方式</button><button class="button primary" id="save-download" type="button">下载文件</button></div></dialog>
 <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">删除记录</h2><p id="delete-description"></p><div class="dialog-actions"><button class="button" id="cancel-delete" type="button">取消</button><button class="button danger" id="confirm-delete" type="button">删除</button></div></dialog>
 <script id="translator-core">'use strict';
@@ -97,35 +123,6 @@ const InformationTranslator=(()=>{
     let bytes;try{bytes=Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}catch{fail('内容编码不完整，请重新复制');}
     if(base64(bytes)!==text)fail('内容编码不正确，请重新复制');return bytes;
   }
-  // Fixed-width decimal groups preserve leading zeroes and all packet bytes.
-  // A v2 envelope always has an odd byte count: two bytes -> five digits,
-  // followed by one final byte -> three digits. No visible fixed prefix.
-  function decimal(bytes){
-    const parts=[];let p=0;
-    for(;p+1<bytes.length;p+=2)parts.push(((bytes[p]<<8)|bytes[p+1]).toString().padStart(5,'0'));
-    if(p<bytes.length)parts.push(bytes[p].toString().padStart(3,'0'));
-    return parts.join('');
-  }
-  function undecimal(text){
-    if(!/^[0-9]+$/.test(text)||text.length%5!==3)fail('数字密文不完整，请重新复制');
-    const pairs=(text.length-3)/5,bytes=new Uint8Array(pairs*2+1);
-    for(let i=0;i<pairs;i++){
-      const value=Number(text.slice(i*5,i*5+5));
-      if(value>65535)fail('数字密文格式不正确，请重新复制');
-      bytes[i*2]=value>>>8;bytes[i*2+1]=value&255;
-    }
-    const last=Number(text.slice(-3));if(last>255)fail('数字密文格式不正确，请重新复制');
-    bytes[bytes.length-1]=last;return bytes;
-  }
-  function shortDecimal(bytes){return decimal(bytes)+(bytes.length%2?'1':'0');}
-  function unshortDecimal(text){
-    const remainder=text.length%5,odd=remainder===4;
-    if(!/^[0-9]+$/.test(text)||(!odd&&remainder!==1)||text.at(-1)!==(odd?'1':'0'))fail('数字密文不完整，请重新复制');
-    const body=text.slice(0,-1);if(odd)return undecimal(body);
-    const bytes=new Uint8Array(body.length/5*2);
-    for(let i=0;i<bytes.length/2;i++){const value=Number(body.slice(i*5,i*5+5));if(value>65535)fail('数字密文格式不正确，请重新复制');bytes[i*2]=value>>>8;bytes[i*2+1]=value&255;}
-    return bytes;
-  }
   function nameOf(name){
     if(typeof name!=='string'||!name.trim()||[...name.trim()].length>40||/[\u0000-\u001F\u007F]/.test(name))fail('请填写 1–40 个字符的密码本名称');
     return name.trim();
@@ -154,97 +151,6 @@ const InformationTranslator=(()=>{
       if(seed.length!==32||await fingerprint(seed)!==file.id||hex(await hash(enc.encode(canonical(file))))!==file.checksum)fail('密码本校验未通过，请重新获取完整文件');
       return {format:FORMAT,v:1,name:file.name,id:file.id,seed:file.seed,checksum:file.checksum};
     }finally{seed.fill(0);}
-  }
-  function inspect(message,legacyOnly=false){
-    if(typeof message!=='string'||message.length>200000)fail('内容过长，请检查是否复制了其他文字');
-    const compact=message.replace(/\s/g,'');
-    if(!legacyOnly&&/^[0-9A-Za-z]+$/.test(compact)){try{const packet=unalpha(compact);if(packet[6]===7)return {version:7,packet};}catch{}}
-    if(compact.length>1&&HAN_TAILS.includes(compact.at(-1))&&/^[\u4E00-\u9FFF]+$/.test(compact))return {version:6,packet:unhanzi(compact)};
-    if(/^[0-9]+$/.test(compact)&&compact.length%5===0&&compact.at(-1)==='5')return {version:5,packet:unliteDecimal(compact)};
-    if(/^[0-9]+$/.test(compact)&&[1,4].includes(compact.length%5)){
-      const packet=unshortDecimal(compact);
-      if(packet.length<37||packet.length>52536||packet[12]!==4)fail('无法识别密文，请确认复制完整并使用相同的加密器');
-      return {version:4,packet};
-    }
-    if(compact.includes('.')){
-      const parts=compact.split('.');
-      if(parts.length!==3||parts[0]!=='IB1'||!/^[0-9a-f]{16}$/.test(parts[1])||!parts[2])fail('请粘贴本工具生成的完整密文，再点击“密文翻译”');
-      const packet=unbase64(parts[2]);
-      if(packet.length<108||(packet.length-44)%64!==0)fail('密文不完整，请重新复制');
-      return {version:1,id:parts[1],packet};
-    }
-    const packet=/^[0-9]+$/.test(compact)?undecimal(compact):unbase64(compact);
-    // Random salt and IV come first; the version lives inside the binary envelope.
-    const version=packet[28];
-    if(version!==2&&version!==3)fail('无法识别密文，请确认复制完整并使用相同的加密器');
-    if(version===2?(packet.length<141||(packet.length-77)%64!==0):(packet.length<65||(packet.length-57)%8!==0))fail('密文不完整，请重新复制');
-    return {version,packet};
-  }
-  async function packetChecksum(packet,version=2){return (await hash(concat(enc.encode('INFO-TRANSLATOR/BOOK/'+version+'/PACKET/'),packet))).subarray(0,version===4?2:version===3?4:16);}
-  async function validPacket(packet,version=packet[28]){const size=version===4?2:version===3?4:16;return equal(await packetChecksum(packet.subarray(0,-size),version),packet.subarray(-size));}
-  async function isMessage(message,book){try{const parsed=inspect(message);if(parsed.version===7){if(!book)return false;await book.decode(message);return true;}if((parsed.version===5||parsed.version===6)){if(!book)return false;await decodeLite.call(book,parsed.packet);return true;}return parsed.version===1||await validPacket(parsed.packet,parsed.version);}catch{return false;}}
-  async function messageKey(seed,salt,version=1){
-    const root=await crypto.subtle.importKey('raw',seed,'HKDF',false,['deriveKey']);
-    return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:enc.encode('INFO-TRANSLATOR/BOOK/'+version+'/MESSAGE')},root,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-  }
-  async function bookCheck(seed,salt,iv,version=2){
-    const root=await crypto.subtle.importKey('raw',seed,'HKDF',false,['deriveBits']);
-    // A per-message, domain-separated check replaces the public, stable book ID.
-    return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info:concat(enc.encode('INFO-TRANSLATOR/BOOK/'+version+'/CHECK/'),iv)},root,version===3?64:128));
-  }
-  async function shortBookCheck(seed,nonce){
-    const root=await crypto.subtle.importKey('raw',seed,'HKDF',false,['deriveBits']);
-    return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:nonce,info:enc.encode('INFO-TRANSLATOR/BOOK/4/CHECK')},root,32));
-  }
-  // Entertainment format v5: compact decimal, optional DEFLATE, AES-128-CTR,
-  // HKDF-separated keys and an encrypt-then-MAC 32-bit HMAC-SHA-256 tag.
-  // The 48-bit nonce and short tag are for casual entertainment, not high-volume secure messaging.
-  // v6 changes only the display encoding of the authenticated v5 packet.
-  // Fourteen bits per BMP Han character; one Han trailer preserves exact byte length.
-  const HAN_START=0x4E00,HAN_END=HAN_START+0x3FFF,HAN_TAILS='零雪风雨雷雾霞';
-  function hanziEncode(bytes){
-    const out=[];let value=0,bits=0;
-    for(const byte of bytes){value=(value<<8)|byte;bits+=8;if(bits>=14){bits-=14;out.push(String.fromCharCode(HAN_START+((value>>>bits)&0x3FFF)));value&=(1<<bits)-1;}}
-    if(bits)out.push(String.fromCharCode(HAN_START+(value<<(14-bits))));
-    out.push(HAN_TAILS[bytes.length%7]);return out.join('');
-  }
-  function unhanzi(text){
-    const remainder=HAN_TAILS.indexOf(text.at(-1));
-    if(text.length<2||remainder<0)fail('汉字密文不完整，请重新复制');
-    const count=text.length-1,padding=(14-(remainder*8)%14)%14,size=(count*14-padding)/8;
-    if(!Number.isInteger(size)||size<13||size>52513)fail('汉字密文长度不正确');
-    const packet=new Uint8Array(size);let value=0,bits=0,p=0;
-    for(let i=0;i<count;i++){
-      const code=text.charCodeAt(i);if(code<HAN_START||code>HAN_END)fail('汉字密文格式不正确，请重新复制');
-      value=(value<<14)|(code-HAN_START);bits+=14;
-      while(bits>=8){bits-=8;const byte=(value>>>bits)&255;if(p<size)packet[p]=byte;else if(byte)fail('汉字密文格式不正确，请重新复制');p++;}
-      value&=(1<<bits)-1;
-    }
-    if(value||hanziEncode(packet)!==text)fail('汉字密文格式不正确，请重新复制');return packet;
-  }
-
-  function liteDecimal(bytes){
-    const parts=[];let last=0;
-    for(let p=0;p<bytes.length;p+=64){const chunk=bytes.subarray(p,p+64);last=chunk.length;let value=0n;for(const byte of chunk)value=(value<<8n)|BigInt(byte);parts.push(value.toString().padStart(Math.ceil(chunk.length*8*Math.log10(2)),'0'));}
-    const body=parts.join(''),padding=(5-(body.length+3)%5)%5;
-    return body+'0'.repeat(padding)+String(last).padStart(2,'0')+'5';
-  }
-  function unliteDecimal(text){
-    if(!/^[0-9]+$/.test(text)||text.length%5||text.at(-1)!=='5')fail('数字密文不完整，请重新复制');
-    const last=Number(text.slice(-3,-1)),tailDigits=Math.ceil(last*8*Math.log10(2)),padding=(5-(tailDigits+3)%5)%5;
-    if(padding&&text.slice(-3-padding,-3)!=='0'.repeat(padding))fail('数字密文格式不正确，请重新复制');
-    const body=text.slice(0,-3-padding);
-    if(last<1||last>64||body.length<tailDigits||(body.length-tailDigits)%155)fail('数字密文不完整，请重新复制');
-    const full=(body.length-tailDigits)/155,size=full*64+last;
-    if(size<13||size>52513)fail('密文长度不正确');
-    const packet=new Uint8Array(size);let offset=0;
-    for(let block=0;block<=full;block++){
-      const count=block===full?last:64,digits=block===full?tailDigits:155;
-      let value=BigInt(body.slice(offset,offset+digits));offset+=digits;
-      for(let i=count-1;i>=0;i--){packet[block*64+i]=Number(value&255n);value>>=8n;}
-      if(value)fail('数字密文格式不正确，请重新复制');
-    }
-    if(liteDecimal(packet)!==text)fail('数字密文格式不正确，请重新复制');return packet;
   }
   function packLite(text){
     const list=characters(text),utf8=enc.encode(text),utf16=new Uint8Array(text.length*2),packed=new Uint8Array(Math.ceil(list.length*21/8));
@@ -290,33 +196,6 @@ const InformationTranslator=(()=>{
       characters(text);return text;
     }finally{inflated?.fill(0);}
   }
-  async function liteKeys(seed,nonce,version=5){
-    const root=await crypto.subtle.importKey('raw',seed,'HKDF',false,['deriveBits']);
-    const bytes=new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:nonce,info:enc.encode('INFO-TRANSLATOR/LITE/'+version+'/KEYS')},root,384));
-    try{return {cipher:await crypto.subtle.importKey('raw',bytes.subarray(0,16),'AES-CTR',false,['encrypt','decrypt']),mac:await crypto.subtle.importKey('raw',bytes.subarray(16),{name:'HMAC',hash:'SHA-256'},false,['sign'])};}
-    finally{bytes.fill(0);}
-  }
-  async function liteMac(key,domain,bytes,size,version=5){return new Uint8Array(await crypto.subtle.sign({name:'HMAC'},key,concat(enc.encode('INFO-TRANSLATOR/LITE/'+version+'/'+domain+'/'),bytes))).subarray(0,size);}
-  async function encodeLite(text){
-    this.ready();const data=packLite(text),nonce=random(6);
-    try{
-      const keys=await liteKeys(this.seed,nonce),counter=new Uint8Array(16);counter.set(nonce);
-      const header=concat(nonce,await liteMac(keys.mac,'CHECK',nonce,2));
-      const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CTR',counter,length:64},keys.cipher,data)),packet=concat(header,cipher);
-      return hanziEncode(concat(packet,await liteMac(keys.mac,'PACKET',packet,4)));
-    }finally{data.fill(0);}
-  }
-  async function decodeLite(packet){
-    this.ready();const nonce=packet.subarray(0,6),keys=await liteKeys(this.seed,nonce);
-    if(!equal(await liteMac(keys.mac,'CHECK',nonce,2),packet.subarray(6,8)))fail('密码本错误');
-    if(!equal(await liteMac(keys.mac,'PACKET',packet.subarray(0,-4),4),packet.subarray(-4)))fail('内容不完整或已被改动，请重新复制完整内容');
-    const counter=new Uint8Array(16);counter.set(nonce);
-    const data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-CTR',counter,length:64},keys.cipher,packet.subarray(8,-4)));
-    try{return unpackLite(data);}finally{data.fill(0);}
-  }
-
-  // v7: only ASCII letters and digits, with exact lengths inferred from the
-  // final block's width. No visible prefix, padding symbol or length trailer.
   const ALPHA_CHARS='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   const ALPHA_WIDTHS=Array.from({length:33},(_,n)=>Math.ceil(n*8/Math.log2(62)));
   function alphaEncode(bytes){
@@ -333,7 +212,7 @@ const InformationTranslator=(()=>{
     if(!/^[0-9A-Za-z]+$/.test(text))fail('密文格式不正确，请重新复制');
     const full=Math.floor(text.length/43),remaining=text.length%43,tail=remaining?ALPHA_WIDTHS.indexOf(remaining):0;
     if(tail<0)fail('密文不完整，请重新复制');
-    const size=full*32+tail;if(size<15||size>52514)fail('密文长度不正确');
+    const size=full*32+tail;if(size<33||size>52532)fail('密文长度不正确');
     const packet=new Uint8Array(size);let p=0;
     for(let offset=0;offset<text.length;offset+=43){
       const chunk=text.slice(offset,offset+43),count=chunk.length===43?32:tail;let value=0n;
@@ -343,114 +222,53 @@ const InformationTranslator=(()=>{
     }
     if(alphaEncode(packet)!==text)fail('密文格式不正确，请重新复制');return packet;
   }
-  async function encodeAlpha(text){
-    this.ready();const data=packLite(text),nonce=random(6);
-    try{
-      const keys=await liteKeys(this.seed,nonce,7),counter=new Uint8Array(16);counter.set(nonce);
-      const header=concat(nonce,Uint8Array.of(7),await liteMac(keys.mac,'CHECK',nonce,2,7));
-      const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CTR',counter,length:64},keys.cipher,data)),packet=concat(header,cipher);
-      return alphaEncode(concat(packet,await liteMac(keys.mac,'PACKET',packet,4,7)));
-    }finally{data.fill(0);}
-  }
-  async function decodeAlpha(packet){
-    this.ready();if(packet[6]!==7)fail('无法识别密文');
-    const nonce=packet.subarray(0,6),keys=await liteKeys(this.seed,nonce,7);
-    if(!equal(await liteMac(keys.mac,'CHECK',nonce,2,7),packet.subarray(7,9)))fail('密码本错误');
-    if(!equal(await liteMac(keys.mac,'PACKET',packet.subarray(0,-4),4,7),packet.subarray(-4)))fail('内容不完整或已被改动，请重新复制完整内容');
-    const counter=new Uint8Array(16);counter.set(nonce);
-    const data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-CTR',counter,length:64},keys.cipher,packet.subarray(9,-4)));
-    try{return unpackLite(data);}finally{data.fill(0);}
-  }
 
+  const VERSION=8,NONCE_SIZE=12,HEADER_SIZE=15,TAG_SIZE=16;
+  const DOMAIN=enc.encode('INFO-TRANSLATOR/LITE/8/CONTENT/');
+  function inspect(message){
+    if(typeof message!=='string')fail('请先粘贴要解密的密文');
+    const text=message.replace(/\s/g,'');
+    if(text.length>71000)fail('密文长度不正确');
+    const packet=unalpha(text);
+    if(packet[12]!==VERSION)fail('无法识别此密文，请使用新版 Lite 密文');
+    return {version:VERSION,packet};
+  }
+  async function messageKeys(seed,nonce){
+    const root=await crypto.subtle.importKey('raw',seed,'HKDF',false,['deriveBits']);
+    const bytes=new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:nonce,info:enc.encode('INFO-TRANSLATOR/LITE/8/KEYS')},root,272));
+    try{return {cipher:await crypto.subtle.importKey('raw',bytes.subarray(0,32),'AES-GCM',false,['encrypt','decrypt']),check:bytes.slice(32)};}
+    finally{bytes.fill(0);}
+  }
+  async function isMessage(message,book){try{if(!book)return false;await book.decode(message);return true;}catch{return false;}}
   class Book{
-    constructor(seed,forward,inverse,mask,id){this.seed=seed;this.forward=forward;this.inverse=inverse;this.mask=mask;this.id=id;this.destroyed=false;}
+    constructor(seed,id){this.seed=seed;this.id=id;this.destroyed=false;}
     static async create(seed=random(32)){
-      if(!(seed instanceof Uint8Array)||seed.length!==32)fail('密码本数据不正确');seed=seed.slice();
-      const digest=await hash(concat(enc.encode('INFO-TRANSLATOR/BOOK/1/SHUFFLE/'),seed));
-      const mask=(digest[8]<<16)|(digest[9]<<8)|digest[10],id=await fingerprint(seed);
-      const streamKey=await crypto.subtle.importKey('raw',digest,'AES-CTR',false,['encrypt']);
-      const forward=new Uint32Array(COUNT),inverse=new Uint32Array(COUNT);for(let i=0;i<COUNT;i++)forward[i]=i;
-      // Rejection sampling avoids modulo bias. Endianness is explicit for portability.
-      let view,pos=0,block=0;
-      async function refill(){const counter=new Uint8Array(16);new DataView(counter.buffer).setBigUint64(8,BigInt(block),false);const size=8*1024*1024;view=new DataView(await crypto.subtle.encrypt({name:'AES-CTR',counter,length:64},streamKey,new Uint8Array(size)));block+=size/16;pos=0;}
-      await refill();
-      for(let i=COUNT-1;i>0;i--){const n=i+1,limit=Math.floor(0x100000000/n)*n;let r;do{if(pos===view.byteLength)await refill();r=view.getUint32(pos,true);pos+=4;}while(r>=limit);const j=r%n,t=forward[i];forward[i]=forward[j];forward[j]=t;}
-      for(let i=0;i<COUNT;i++)inverse[forward[i]]=i;
-      return new Book(seed,forward,inverse,mask,id);
+      if(!(seed instanceof Uint8Array)||seed.length!==32)fail('密码本数据不正确');
+      const copy=seed.slice();try{return new Book(copy,await fingerprint(copy));}catch(error){copy.fill(0);throw error;}
     }
     static async restore(raw){const file=await readFile(raw),seed=unbase64(file.seed);try{return await Book.create(seed);}finally{seed.fill(0);}}
     static readFile(raw){return readFile(raw);}
     static async renameFile(raw,name){const file=await readFile(raw),seed=unbase64(file.seed);try{return await makeFile(seed,name);}finally{seed.fill(0);}}
     ready(){if(this.destroyed)fail('请重新选择或导入密码本');}
-    value(cp){this.ready();return this.forward[scalarIndex(cp)]^this.mask;}
-    code(cp){return this.value(cp).toString(16).toUpperCase().padStart(6,'0');}
-    character(value){this.ready();if(!Number.isInteger(value)||value<0||value>0xFFFFFF||(value^this.mask)>=COUNT)fail('密文中有无效字码');return String.fromCodePoint(fromIndex(this.inverse[value^this.mask]));}
+
     async export(name){this.ready();return makeFile(this.seed,name);}
-    async encode(text){return encodeAlpha.call(this,text);}
-    async decode(message,legacyOnly=false){
-      this.ready();const parsed=inspect(message,legacyOnly);
-      if(parsed.version===7){
-        try{return await decodeAlpha.call(this,parsed.packet);}
-        catch(error){
-          // Old alphanumeric/numeric strings can accidentally resemble a v7
-          // header. Authenticate with this same book before choosing a format.
-          try{return await this.decode(message,true);}catch{throw error;}
-        }
-      }
-      if((parsed.version===5||parsed.version===6))return decodeLite.call(this,parsed.packet);
-      if(parsed.version===4)return this.decodeShort(parsed.packet);
-      const packet=parsed.packet,salt=packet.subarray(0,16),iv=packet.subarray(16,28);let aad,cipher;
-      if(parsed.version===1){
-        if(parsed.id!==this.id)fail('密码本错误');
-        aad=enc.encode('IB1.'+this.id);cipher=packet.subarray(28);
-      }else{
-        if(!await validPacket(packet))fail('内容不完整或已被改动，请重新复制完整内容');
-        const headerSize=parsed.version===3?37:45,checksumSize=parsed.version===3?4:16;
-        if(!equal(await bookCheck(this.seed,salt,iv,parsed.version),packet.subarray(29,headerSize)))fail('密码本错误');
-        aad=concat(enc.encode('INFO-TRANSLATOR/BOOK/'+parsed.version+'/CONTENT/'),packet.subarray(0,headerSize));cipher=packet.subarray(headerSize,-checksumSize);
-      }
-      const key=await messageKey(this.seed,salt,parsed.version);let data;
-      try{data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},key,cipher));}
-      catch{fail('内容不完整或已被改动，请重新复制完整内容');}
+    async encode(text){
+      this.ready();const data=packLite(text),nonce=random(NONCE_SIZE);
       try{
-        if(parsed.version===3){
-          if(data.length<8||data.length%8!==0)fail('密文格式不正确');
-          const count=new DataView(data.buffer,data.byteOffset,data.byteLength).getUint32(0,false);
-          if(!count||count>MAX_CHARS||Math.ceil((4+Math.ceil(21*count/8))/8)*8!==data.length)fail('密文长度不正确');
-          const out=[];let p=4,value=0,bits=0;
-          for(let i=0;i<count;i++){
-            while(bits<21){value=(value<<8)|data[p++];bits+=8;}bits-=21;
-            out.push(this.character(((value>>>bits)&0x1FFFFF)|(this.mask&0xE00000)));value&=(1<<bits)-1;
-          }
-          return out.join('');
-        }
-        if(data.length<64||data.length%64!==0)fail('密文格式不正确');
-        const count=new DataView(data.buffer,data.byteOffset,data.byteLength).getUint32(0,false);
-        if(!count||count>MAX_CHARS||Math.ceil((4+3*count)/64)*64!==data.length)fail('密文长度不正确');
-        const out=[];for(let i=0,p=4;i<count;i++,p+=3)out.push(this.character((data[p]<<16)|(data[p+1]<<8)|data[p+2]));return out.join('');
+        const keys=await messageKeys(this.seed,nonce),header=concat(nonce,Uint8Array.of(VERSION),keys.check);
+        const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:nonce,additionalData:concat(DOMAIN,header),tagLength:128},keys.cipher,data));
+        return alphaEncode(concat(header,cipher));
       }finally{data.fill(0);}
     }
-    async decodeShort(packet){
-      if(!await validPacket(packet,4))fail('内容不完整或已被改动，请重新复制完整内容');
-      const nonce=packet.subarray(0,12);
-      if(!equal(await shortBookCheck(this.seed,nonce),packet.subarray(13,17)))fail('密码本错误');
-      const key=await messageKey(this.seed,nonce,4),aad=concat(enc.encode('INFO-TRANSLATOR/BOOK/4/CONTENT/'),packet.subarray(0,17));let data;
-      try{data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce,additionalData:aad,tagLength:128},key,packet.subarray(17,-2)));}
-      catch{fail('内容不完整或已被改动，请重新复制完整内容');}
-      try{
-        if(data.length<2)fail('密文格式不正确');let text;
-        if(data[0]===0){try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(data.subarray(1));}catch{fail('密文中有无效文字');}}
-        else if(data[0]===1){if((data.length-1)%2)fail('密文格式不正确');const out=[];for(let i=1;i<data.length;i+=2)out.push(String.fromCharCode((data[i]<<8)|data[i+1]));text=out.join('');}
-        else if(data[0]===2){
-          const count=Math.floor((data.length-1)*8/21);if(!count||count>MAX_CHARS||Math.ceil(count*21/8)!==data.length-1)fail('密文长度不正确');
-          const out=[];let p=1,value=0,bits=0;
-          for(let i=0;i<count;i++){while(bits<21){value=(value<<8)|data[p++];bits+=8;}bits-=21;out.push(this.character(((value>>>bits)&0x1FFFFF)|(this.mask&0xE00000)));value&=(1<<bits)-1;}
-          if(value)fail('密文格式不正确');text=out.join('');
-        }else fail('密文格式不正确');
-        characters(text);return text;
-      }finally{data.fill(0);}
+    async decode(message){
+      this.ready();const {packet}=inspect(message),nonce=packet.subarray(0,NONCE_SIZE),keys=await messageKeys(this.seed,nonce);
+      if(!equal(keys.check,packet.subarray(13,HEADER_SIZE)))fail('密码本错误，或密文已损坏');
+      let data;
+      try{data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce,additionalData:concat(DOMAIN,packet.subarray(0,HEADER_SIZE)),tagLength:128},keys.cipher,packet.subarray(HEADER_SIZE)));}
+      catch{fail('密码本错误，或密文不完整、已被改动');}
+      try{return unpackLite(data);}finally{data.fill(0);}
     }
-    destroy(){this.seed.fill(0);this.forward.fill(0);this.inverse.fill(0);this.destroyed=true;}
+    destroy(){this.seed.fill(0);this.destroyed=true;}
   }
   return {Book,COUNT,MAX_CHARS,supported,inspect,isMessage};
 })();
@@ -459,7 +277,23 @@ const InformationTranslator=(()=>{
   const $=id=>document.getElementById(id),API=InformationTranslator,STORAGE_KEY='information-translator.books2';
   let records=[],activeId='',cached=null,busy=false,lastAction='encode',pendingDeleteId='',copyToastTimer=0,savingFile=false,pendingFile=null;
   const active=()=>records.find(record=>record.id===activeId);
-  function status(text,type=''){$('status').textContent=text;$('status').className='status '+type;}
+
+  let statusTarget='result';
+  $('view-result').onclick=()=>{
+    const output=$('output');
+    output.scrollIntoView?.({block:'center',behavior:'auto'});
+    output.focus({preventScroll:true});
+  };
+  function status(text,type='',target=statusTarget){
+    const node=$('status'),book=$('book-status'),input=$('input-status');
+    node.textContent=text;
+    node.className='status '+type+(target==='result'?'':' is-local');
+    book.textContent=target==='book'?text:'';
+    book.className='local-status '+type;
+    input.textContent=target==='input'?text:'';
+    input.className='local-status input-status '+type;
+    $('view-result').disabled=!$('output').value;
+  }
   function copied(){clearTimeout(copyToastTimer);$('copy-toast').classList.remove('hidden');copyToastTimer=setTimeout(()=>$('copy-toast').classList.add('hidden'),1000);}
   function dropCache(){cached?.destroy();cached=null;}
   function buttons(){
@@ -493,7 +327,7 @@ const InformationTranslator=(()=>{
     }
     if(!records.length)closeBookMenu();
     const name=$('book-selected-name').textContent;$('book-select').title=name;
-    $('book-picker').style.width=Math.min(900,Math.max(280,[...name].length*15+52))+'px';
+    $('book-picker').style.width=Math.min(420,Math.max(260,[...name].length*15+52))+'px';
     buttons();
   }
   function persist(nextRecords=records){
@@ -506,10 +340,11 @@ const InformationTranslator=(()=>{
   async function task(text,action){
     if(busy)return;closeBookMenu();busy=true;const states=new Map();
     for(const el of document.querySelectorAll('button,input,textarea,select')){states.set(el,el.disabled);el.disabled=true;}
+    statusTarget=text.includes('密码本')||text.includes('旧记录')?'book':text==='正在加密'||text==='正在解密'?'input':'result';
     status(text);
     try{await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));await action();}
     catch(error){status(error?.message||'操作未完成，请重试','error');}
-    finally{busy=false;for(const [el,value]of states)el.disabled=value;renderBooks();}
+    finally{busy=false;statusTarget='result';for(const [el,value]of states)el.disabled=value;renderBooks();}
   }
   async function selectBook(id,save=true){
     const record=records.find(item=>item.id===id);if(!record)throw new Error('请先生成或导入密码本');
@@ -591,7 +426,7 @@ const InformationTranslator=(()=>{
       if(action==='encode'&&await API.isMessage(input,engine))throw new Error('这段内容已经加密过了，要查看原文，请点击“密文翻译”');
       $('output').value=action==='encode'?await engine.encode(input):await engine.decode(input);lastAction=action;
       $('result-type').textContent=action==='encode'?'密文':'原文';
-      status(action==='encode'?'加密完成':'解密完成','success');
+      status(action==='encode'?'加密完成':'解密完成','success','result');
     });
   }
   $('encode').onclick=()=>run('encode');$('decode').onclick=()=>run('decode');

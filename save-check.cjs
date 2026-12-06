@@ -133,6 +133,6 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
 
   const html=source;
   assert(!html.includes('转译'));assert(/id="encode"[^>]*>信息加密<\/button>/.test(html));assert(/id="decode"[^>]*>密文翻译<\/button>/.test(html));
-  assert(/<h1>密电机(?: Lite)?<\/h1>/.test(html));assert(!html.match(/<input[^>]*id="book-file"[^>]*>/)[0].includes('accept='));assert(!html.includes('。'));
+  assert(/<h1>密电机(?: <span class="lite-badge">Lite<\/span>)?<\/h1>/.test(html));assert(!html.match(/<input[^>]*id="book-file"[^>]*>/)[0].includes('accept='));assert(!html.includes('。'));
   console.log(JSON.stringify({passed,visibleTerminologyUpdated:true}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

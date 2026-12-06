@@ -76,5 +76,5 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     await new Promise(setImmediate);assert.deepEqual(deleted,[keys[0]]);assert.deepEqual(unregistered,['https://example.com/midianji/2/']);
     const worker=fs.readFileSync(__dirname+'/dist/2/sw.js','utf8');new vm.Script(worker);assert(worker.includes('status:410'));assert(worker.includes('self.registration.unregister()'));
   });
-  s.listeners.pagehide();restored.listeners.pagehide();console.log(JSON.stringify({passed,persistentBrowserBooks:true,alphanumericFormat:7,oldRouteRetired:true}));
+  s.listeners.pagehide();restored.listeners.pagehide();console.log(JSON.stringify({passed,persistentBrowserBooks:true,alphanumericFormat:8,oldRouteRetired:true}));
 })().catch(error=>{console.error(error);process.exitCode=1;});
