@@ -132,8 +132,8 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
     assert(s.get('portable-dialog').open);assert.equal(h.raw,'');assert.equal(s.downloads.length,0);
     assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.storage.size,0);
   });
-  await test('Android and WeChat download in place even when picker and share APIs exist',async()=>{
-    for(const options of [{userAgent:'Android 13'},{userAgent:'Android 13 MicroMessenger/8.0'},
+  await test('Android downloads in place even when picker and share APIs exist',async()=>{
+    for(const options of [{userAgent:'Android 13'},
       {userAgent:'Mozilla/5.0 (X11; Linux x86_64)',platform:'Linux x86_64',maxTouchPoints:5}]){
       const s=setup(options),used=[];
       s.get('portable-dialog').showModal=()=>assert.fail('Android must use the simple panel');
@@ -153,6 +153,27 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
       assert.equal(s.get('book-selected-name').textContent,JSON.parse(raw).name);assert.equal(s.storage.size,0);
       s.get('portable-cancel').onclick();assert(!s.get('portable-dialog').open);assert.equal(s.get('portable-copy-data').value,'');
     }
+  });
+  await test('WeChat can copy and reimport a new book without any download or automatic storage',async()=>{
+    const s=setup({userAgent:'Android 13 MicroMessenger/8.0'});
+    const shared=enableSystemSave(s);s.window.showSaveFilePicker=()=>assert.fail('Unexpected picker');
+    await s.get('new-book').onclick();
+    assert(s.get('portable-download-link').classList.contains('hidden'));
+    assert(s.get('portable-verify').classList.contains('hidden'));
+    assert(!s.get('portable-copy-wechat').classList.contains('hidden'));
+    assert.equal(s.calls.filter(c=>c[0]==='copy').length,0);
+    await s.get('portable-copy-wechat').onclick();
+    const raw=s.calls.find(c=>c[0]==='copy')[1];assert.match(s.get('portable-state').textContent,/已复制/);
+    assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+    assert.equal(shared.length,0);assert.equal(s.downloads.length,0);assert.equal(s.storage.size,0);
+    s.navigator.clipboard.writeText=async()=>{throw Error('denied');};
+    await s.get('portable-copy-wechat').onclick();assert.equal(s.get('portable-copy-data').value,raw);
+    s.get('portable-cancel').onclick();assert.equal(s.get('portable-copy-data').value,'');
+    s.get('paste-book').onclick();s.get('paste-book-data').value='false';await s.get('paste-book-confirm').onclick();
+    assert(s.get('paste-book-dialog').open);
+    s.get('paste-book-data').value=raw;await s.get('paste-book-confirm').onclick();
+    assert(!s.get('paste-book-dialog').open);assert.equal(s.get('paste-book-data').value,'');
+    assert.equal(s.get('book-selected-name').textContent,JSON.parse(raw).name);assert.equal(s.storage.size,0);
   });
   await test('iPad desktop mode shares a recognized text file and Safari Mac exposes location settings',async()=>{
     const agent='Mozilla/5.0 (Macintosh) Version/27.1 Safari/605.1.15';

@@ -136,8 +136,8 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     assert(s.get('save-dialog').open);assert.equal(s.downloads[0].name,'测试本.itbook.txt');
     assert.equal(s.downloads[0].blob.type,'text/plain');assert.equal(JSON.parse(await s.downloads[0].blob.text()).seed,'fixture');
   });
-  await test('Android and WeChat skip picker and share even when advertised',async()=>{
-    for(const args of [['Android 14'],['MicroMessenger/8.0'],['X11; Linux x86_64','Linux x86_64',5]]){
+  await test('Android skips picker and share even when advertised',async()=>{
+    for(const args of [['Android 14'],['X11; Linux x86_64','Linux x86_64',5]]){
       const s=setup(...args),used=[];
       s.get('save-dialog').showModal=()=>assert.fail('Android must use the simple panel');
       s.window.showSaveFilePicker=async()=>{used.push('picker');};
@@ -157,13 +157,16 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     const s=setup();assert(!s.get('export-book').disabled);
     await s.get('export-book').onclick();assert.match(s.get('book-status').textContent,/先选择/);
   });
-  await test('an Android WebView keeps the manual fallback in the current page',async()=>{
+  await test('WeChat exports a copyable book for paste import without using any download',async()=>{
     const s=setup('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0');
     await s.get('new-book').onclick();s.window.showSaveFilePicker=async()=>({});
-    await s.get('export-book').onclick();assert(s.get('save-dialog').open);s.get('save-download-link').click();assert.equal(s.downloads.length,1);
+    await s.get('export-book').onclick();assert(s.get('save-dialog').open);
+    assert(!s.get('copy-book-data').classList.contains('hidden'));assert(s.get('save-download-link').classList.contains('hidden'));
+    assert(s.get('save-download').classList.contains('hidden'));assert.equal(s.writes.length,0);
+    await s.get('copy-book-data').onclick();assert.equal(s.writes.length,1);assert.match(s.get('save-description').textContent,/已复制/);
     s.navigator.clipboard.writeText=async()=>{throw Error('denied');};
     await s.get('copy-book-data').onclick();
-    const raw=s.get('export-book-data').value;assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,1);
+    const raw=s.get('export-book-data').value;assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,0);assert.equal(raw,s.writes[0]);
     s.get('cancel-save').onclick();assert.equal(s.get('export-book-data').value,'');
     const t=setup();t.get('paste-book').onclick();t.get('paste-book-data').value=raw;await t.get('paste-book-confirm').onclick();
     assert.equal(t.get('book-selected-name').textContent,'测试本');assert(!t.get('paste-book-dialog').open);assert.equal(t.get('paste-book-data').value,'');
