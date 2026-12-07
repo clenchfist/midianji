@@ -168,9 +168,10 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     await s.get('copy-book-data').onclick();
     const raw=s.get('export-book-data').value;assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,0);assert.equal(raw,s.writes[0]);
     s.get('cancel-save').onclick();assert.equal(s.get('export-book-data').value,'');
-    const t=setup();t.get('paste-book').onclick();t.get('paste-book-data').value=raw;await t.get('paste-book-confirm').onclick();
+    const t=setup();t.get('import-book').onclick();assert(t.get('import-book-dialog').open);
+    t.get('paste-book').onclick();assert(!t.get('import-book-dialog').open);t.get('paste-book-data').value=raw;await t.get('paste-book-confirm').onclick();
     assert.equal(t.get('book-selected-name').textContent,'测试本');assert(!t.get('paste-book-dialog').open);assert.equal(t.get('paste-book-data').value,'');
-    t.get('paste-book').onclick();t.get('paste-book-data').value='broken';await t.get('paste-book-confirm').onclick();assert(t.get('paste-book-dialog').open);assert.match(t.get('paste-book-note').textContent,/无效/);
+    t.get('import-book').onclick();t.get('paste-book').onclick();t.get('paste-book-data').value='broken';await t.get('paste-book-confirm').onclick();assert(t.get('paste-book-dialog').open);assert.match(t.get('paste-book-note').textContent,/无效/);
   });
   await test('Apple WeChat keeps file sharing available with the same password book bytes',async()=>{
     for(const args of [['iPhone MicroMessenger/8.0','iPhone',5],['Macintosh MicroMessenger/8.0','MacIntel',5]]){

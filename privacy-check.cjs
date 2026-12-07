@@ -46,7 +46,12 @@ function handle(name='选择的位置.itbook',raw='',options={}){
     async getFile(){h.readCount++;return file(options.corrupt&&h.writeCount?fixture('other','错误本','other-seed'):h.raw);},
     async createWritable(){h.writeCount++;let staged;return {async write(blob){if(options.failWrite)throw Error('disk full');staged=await blob.text();},async close(){h.raw=staged;},async abort(){h.abortCount++;}};}};return h;
 }
-async function importBook(s,raw=fixture(),h=null){if(h){s.window.showOpenFilePicker=async()=>[h];await s.get('import-book').onclick();}else{s.get('book-file').files=[file(raw)];await s.get('book-file').onchange();}}
+async function importBook(s,raw=fixture(),h=null){
+  if(h)s.window.showOpenFilePicker=async()=>[h];
+  s.get('import-book').onclick();assert(s.get('import-book-dialog').open);
+  await s.get('import-book-file').onclick();assert(!s.get('import-book-dialog').open);
+  if(!h){s.get('book-file').files=[file(raw)];await s.get('book-file').onchange();}
+}
 function legacyButtons(s,index=0){return s.get('legacy-list').children[index].querySelectorAll('button');}
 function enableSystemSave(s,options={}){
   const shared=[];s.navigator.canShare=({files})=>!options.textOnly||files[0].type==='text/plain';
@@ -169,7 +174,8 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
     s.navigator.clipboard.writeText=async()=>{throw Error('denied');};
     await s.get('portable-copy-wechat').onclick();assert.equal(s.get('portable-copy-data').value,raw);
     s.get('portable-cancel').onclick();assert.equal(s.get('portable-copy-data').value,'');
-    s.get('paste-book').onclick();s.get('paste-book-data').value='false';await s.get('paste-book-confirm').onclick();
+    s.get('import-book').onclick();assert(s.get('import-book-dialog').open);s.get('paste-book').onclick();assert(!s.get('import-book-dialog').open);
+    s.get('paste-book-data').value='false';await s.get('paste-book-confirm').onclick();
     assert(s.get('paste-book-dialog').open);
     s.get('paste-book-data').value=raw;await s.get('paste-book-confirm').onclick();
     assert(!s.get('paste-book-dialog').open);assert.equal(s.get('paste-book-data').value,'');

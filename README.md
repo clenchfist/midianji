@@ -20,6 +20,8 @@ Lite 移除了百万字符映射表及旧密文解密逻辑。新版 Lite 只能
 
 两版的离线缓存分开
 
+两版的「导入密码本」都提供「从文件导入」和「粘贴导入」两个选项
+
 内置压缩组件为 [fflate 0.8.2](https://github.com/101arrowz/fflate/tree/v0.8.2)，采用 MIT 许可，完整许可包含在 HTML 源码及 `THIRD_PARTY_NOTICES.txt` 中；程序使用同步压缩功能，不调用外部服务、不上传正文，也不要求手机浏览器提供 CompressionStream
 
 ## Lite 便利模式
