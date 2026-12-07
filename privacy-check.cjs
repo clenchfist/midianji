@@ -15,8 +15,8 @@ function setup(options={}){
       classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,on)=>{on=on===undefined?!classes.has(x):on;on?classes.add(x):classes.delete(x);return on;}},
       append(...items){children.push(...items);},replaceChildren(...items){children.splice(0,children.length,...items);},remove(){},
       querySelectorAll(selector){return children.flatMap(c=>[...(selector==='button'&&c.tag==='button'||selector.startsWith('.')&&c.className?.split(' ').includes(selector.slice(1))?[c]:[]),...c.querySelectorAll(selector)]);},
-      setAttribute(k,v){attributes[k]=v;},removeAttribute(k){delete attributes[k];},getAttribute:k=>attributes[k],addEventListener(){},contains:c=>children.includes(c),focus(){},select(){},
-      click(){if(e.download)downloads.push({name:e.download,blob:blobs.get(e.href)});return e.onclick?.();},
+      setAttribute(k,v){attributes[k]=v;},removeAttribute(k){delete attributes[k];delete e[k];},getAttribute:k=>attributes[k],addEventListener(){},contains:c=>children.includes(c),focus(){},select(){},
+      click(){const event={defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};const result=e.onclick?.(event);if(e.download&&e.href&&!event.defaultPrevented)downloads.push({name:e.download,blob:blobs.get(e.href)});return result;},
       showModal(){e.open=true;},close(){e.open=false;e.onclose?.();}};return e;
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element(id));return elements.get(id);};
@@ -124,7 +124,7 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
   await test('picker security failures can offer explicit system saving; picker cancellation cannot',async()=>{
     for(const errorName of ['SecurityError','NotAllowedError','NotSupportedError','AbortError']){const s=setup();enableSystemSave(s);s.window.showSaveFilePicker=async()=>{throw Object.assign(Error('picker unavailable'),{name:errorName});};await s.get('new-book').onclick();assert.equal(s.get('portable-dialog').open,errorName!=='AbortError');assert(!s.calls.some(c=>c[0]==='create'));assert.equal(s.downloads.length,0);}
   });
-  await test('an Android picker that cannot write falls back before saving or enabling a book',async()=>{
+  await test('a desktop picker that cannot write falls back before saving or enabling a book',async()=>{
     const s=setup(),h=handle('安卓测试.itbook');
     h.createWritable=async()=>{throw Object.assign(Error('Denied'),{name:'NotAllowedError'});};
     s.window.showSaveFilePicker=async()=>h;
@@ -132,21 +132,25 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
     assert(s.get('portable-dialog').open);assert.equal(h.raw,'');assert.equal(s.downloads.length,0);
     assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.storage.size,0);
   });
-  await test('Xiaomi-style Android and WeChat open the panel and use a single save button',async()=>{
-    for(const browser of ['Android 13','Android 13 MicroMessenger/8.0']){
-      const s=setup({userAgent:browser});let pickerCalls=0;
+  await test('Android and WeChat download in place even when picker and share APIs exist',async()=>{
+    for(const options of [{userAgent:'Android 13'},{userAgent:'Android 13 MicroMessenger/8.0'},
+      {userAgent:'Mozilla/5.0 (X11; Linux x86_64)',platform:'Linux x86_64',maxTouchPoints:5}]){
+      const s=setup(options),used=[];
       s.get('portable-dialog').showModal=()=>assert.fail('Android must use the simple panel');
-      s.window.showSaveFilePicker=async()=>{pickerCalls++;throw Object.assign(Error('Blocked'),{name:'NotAllowedError'});};
+      s.window.showSaveFilePicker=async()=>{used.push('picker');};
+      s.navigator.canShare=()=>{used.push('canShare');return true;};
+      s.navigator.share=async()=>{used.push('share');};
       await s.get('new-book').onclick();
       assert(s.get('portable-dialog').open);assert(s.get('portable-dialog').classList.contains('legacy-modal'));
-      assert.equal(pickerCalls,0);assert.equal(s.calls.filter(c=>c[0]==='create').length,1);
-      assert(!s.get('portable-share').classList.contains('hidden'));
-      await s.get('portable-share').onclick();
-      if(!browser.includes('MicroMessenger')){assert.equal(pickerCalls,1);await s.get('portable-share').onclick();}
-      else assert.equal(pickerCalls,0);
-      assert.equal(s.downloads.length,1);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+      assert.equal(s.calls.filter(c=>c[0]==='create').length,1);
+      const link=s.get('portable-download-link');assert(!link.classList.contains('hidden'));assert.match(link.href,/^blob:/);assert(!link.target);
+      assert(s.get('portable-share').classList.contains('hidden'));assert(s.get('portable-verify').classList.contains('hidden'));
+      link.click();link.click();assert.deepEqual(used,[]);assert.equal(s.downloads.length,1);
+      assert.match(s.downloads[0].name,/\.itbook\.txt$/);assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
       assert(!s.get('portable-copy').classList.contains('hidden'));
       s.get('portable-copy').onclick();assert.match(s.get('portable-copy-data').value,/public-test-only/);
+      const raw=await s.downloads[0].blob.text();s.get('portable-file').files=[file(raw)];await s.get('portable-file').onchange();
+      assert.equal(s.get('book-selected-name').textContent,JSON.parse(raw).name);assert.equal(s.storage.size,0);
       s.get('portable-cancel').onclick();assert(!s.get('portable-dialog').open);assert.equal(s.get('portable-copy-data').value,'');
     }
   });

@@ -1,19 +1,19 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync(__dirname+'/'+(process.argv[2]||'source.html'),'utf8');
 const app=[...source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)][1][1];
-function setup(userAgent=''){
+function setup(userAgent='',platform='',maxTouchPoints=0){
   const elements=new Map(),timers=new Map(),events=[],writes=[],downloads=[],blobs=new Map();let sequence=0;
   function element(id=''){
     const classes=new Set();return {id,value:'',textContent:'',className:'',disabled:false,dataset:{},files:[],
       classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,force)=>{const add=force===undefined?!classes.has(x):force;add?classes.add(x):classes.delete(x);return add;}},
       style:{},replaceChildren(){},querySelectorAll(){return [];},append(){},remove(){},setAttribute(){},removeAttribute(name){delete this[name];},addEventListener(){},contains(){return false;},
-      focus(){events.push('focus:'+id);},select(){events.push('select:'+id);},click(){events.push('click:'+id);if(this.download)downloads.push({name:this.download,blob:blobs.get(this.href)});},showModal(){this.open=true;},close(){this.open=false;this.onclose?.();}};
+      focus(){events.push('focus:'+id);},select(){events.push('select:'+id);},click(){events.push('click:'+id);const event={defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};this.onclick?.(event);if(this.download&&this.href&&!event.defaultPrevented)downloads.push({name:this.download,blob:blobs.get(this.href)});},showModal(){this.open=true;},close(){this.open=false;this.onclose?.();}};
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element(id));return elements.get(id);};
   get('copy-toast').classList.add('hidden');
   const document={getElementById:get,createElement:()=>element(),querySelectorAll:()=>[...elements.values()],addEventListener(){},body:{append(){}},execCommand:()=>false};
   const window={addEventListener(){}};
-  const navigator={userAgent,clipboard:{writeText:async text=>writes.push(text)}};
+  const navigator={userAgent,platform,maxTouchPoints,clipboard:{writeText:async text=>writes.push(text)}};
   const file={id:'test-book',name:'测试本',seed:'fixture'};
   const book={id:file.id,export:async()=>JSON.stringify(file),destroy(){},encode:async()=> 'CIPHER',decode:async()=> '解密后的文字'};
   const API={supported:()=>true,isMessage:async text=>text==='CIPHER',Book:{create:async()=>book,restore:async()=>book,readFile:async raw=>JSON.parse(raw)}};
@@ -132,32 +132,35 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
   });
   await test('Android download uses a recognizable text file and leaves alternatives open',async()=>{
     const s=setup('Mozilla/5.0 (Linux; Android 14)');
-    await s.get('new-book').onclick();await s.get('export-book').onclick();s.get('save-download').onclick();
+    await s.get('new-book').onclick();await s.get('export-book').onclick();s.get('save-download-link').click();
     assert(s.get('save-dialog').open);assert.equal(s.downloads[0].name,'测试本.itbook.txt');
     assert.equal(s.downloads[0].blob.type,'text/plain');assert.equal(JSON.parse(await s.downloads[0].blob.text()).seed,'fixture');
   });
-  await test('Android opens a simple export panel and calls the native picker from its only save button',async()=>{
-    const s=setup('Mozilla/5.0 (Linux; Android 14)');
-    s.get('save-dialog').showModal=()=>assert.fail('Android must use the simple panel');
-    let raw='',calls=0;
-    s.window.showSaveFilePicker=async options=>{calls++;assert.equal(options.suggestedName,'测试本.itbook');return {createWritable:async()=>({
-      write:async blob=>{raw=await blob.text();},close:async()=>{}
-    })};};
-    await s.get('new-book').onclick();await s.get('export-book').onclick();
-    assert(s.get('save-dialog').open);assert.equal(calls,0);
-    assert.equal(s.get('save-download').textContent,'保存密码本');
-    assert(s.get('share-file').classList.contains('hidden'));assert(s.get('copy-book-data').classList.contains('hidden'));
-    await s.get('save-download').onclick();assert.equal(calls,1);
-    assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,0);assert(!s.get('save-dialog').open);
+  await test('Android and WeChat skip picker and share even when advertised',async()=>{
+    for(const args of [['Android 14'],['MicroMessenger/8.0'],['X11; Linux x86_64','Linux x86_64',5]]){
+      const s=setup(...args),used=[];
+      s.get('save-dialog').showModal=()=>assert.fail('Android must use the simple panel');
+      s.window.showSaveFilePicker=async()=>{used.push('picker');};
+      s.navigator.canShare=()=>{used.push('canShare');return true;};
+      s.navigator.share=async()=>{used.push('share');};
+      await s.get('new-book').onclick();await s.get('export-book').onclick();
+      assert(s.get('save-dialog').open);assert(s.get('save-download').classList.contains('hidden'));
+      assert(s.get('share-file').classList.contains('hidden'));assert(s.get('copy-book-data').classList.contains('hidden'));
+      const link=s.get('save-download-link');assert(!link.classList.contains('hidden'));assert.match(link.href,/^blob:/);assert(!link.target);
+      s.get('save-name').value='../invalid';link.click();assert.equal(s.downloads.length,0);
+      s.get('save-name').value='custom';s.get('save-name').oninput();link.click();
+      assert.equal(s.downloads[0].name,'custom.itbook.txt');assert.equal(s.downloads[0].blob.type,'text/plain');assert.deepEqual(used,[]);
+      s.get('cancel-save').onclick();assert(!link.href);
+    }
   });
   await test('export gives a helpful message if the password book has not been selected',async()=>{
     const s=setup();assert(!s.get('export-book').disabled);
     await s.get('export-book').onclick();assert.match(s.get('book-status').textContent,/先选择/);
   });
-  await test('an Android WebView can move an existing book to another browser when file operations are blocked',async()=>{
+  await test('an Android WebView keeps the manual fallback in the current page',async()=>{
     const s=setup('Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0');
     await s.get('new-book').onclick();s.window.showSaveFilePicker=async()=>({});
-    await s.get('export-book').onclick();assert(s.get('save-dialog').open);assert.equal(s.get('save-download').textContent,'保存密码本');s.get('save-download').onclick();assert.equal(s.downloads.length,1);
+    await s.get('export-book').onclick();assert(s.get('save-dialog').open);s.get('save-download-link').click();assert.equal(s.downloads.length,1);
     s.navigator.clipboard.writeText=async()=>{throw Error('denied');};
     await s.get('copy-book-data').onclick();
     const raw=s.get('export-book-data').value;assert.equal(JSON.parse(raw).seed,'fixture');assert.equal(s.downloads.length,1);
