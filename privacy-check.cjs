@@ -175,6 +175,23 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
     assert(!s.get('paste-book-dialog').open);assert.equal(s.get('paste-book-data').value,'');
     assert.equal(s.get('book-selected-name').textContent,JSON.parse(raw).name);assert.equal(s.storage.size,0);
   });
+  await test('Apple WeChat hands an importable file to the native share sheet',async()=>{
+    for(const options of [
+      {userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6) MicroMessenger/8.0',platform:'iPhone'},
+      {userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) MicroMessenger/8.0',platform:'MacIntel',maxTouchPoints:5}
+    ]){
+      const s=setup(options),shared=enableSystemSave(s,{textOnly:true});
+      s.window.showSaveFilePicker=()=>assert.fail('Apple WeChat must use the share sheet');
+      await preparePortable(s,'苹果测试本');
+      assert(!s.get('portable-share').classList.contains('hidden'));assert(s.get('portable-copy-wechat').classList.contains('hidden'));
+      await s.get('portable-share').onclick();assert.equal(shared.length,1);
+      assert.equal(shared[0].name,'苹果测试本.itbook.txt');assert.equal(JSON.parse(await shared[0].text()).name,'苹果测试本');
+      assert.equal(s.downloads.length,0);assert.equal(s.storage.size,0);
+      assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
+      s.get('portable-file').files=[shared[0]];await s.get('portable-file').onchange();
+      assert.equal(s.get('book-selected-name').textContent,'苹果测试本');
+    }
+  });
   await test('iPad desktop mode shares a recognized text file and Safari Mac exposes location settings',async()=>{
     const agent='Mozilla/5.0 (Macintosh) Version/27.1 Safari/605.1.15';
     const ipad=setup({userAgent:agent,platform:'MacIntel',maxTouchPoints:5}),shared=enableSystemSave(ipad);

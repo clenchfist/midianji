@@ -172,6 +172,18 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
     assert.equal(t.get('book-selected-name').textContent,'测试本');assert(!t.get('paste-book-dialog').open);assert.equal(t.get('paste-book-data').value,'');
     t.get('paste-book').onclick();t.get('paste-book-data').value='broken';await t.get('paste-book-confirm').onclick();assert(t.get('paste-book-dialog').open);assert.match(t.get('paste-book-note').textContent,/无效/);
   });
+  await test('Apple WeChat keeps file sharing available with the same password book bytes',async()=>{
+    for(const args of [['iPhone MicroMessenger/8.0','iPhone',5],['Macintosh MicroMessenger/8.0','MacIntel',5]]){
+      const s=setup(...args),shared=[];
+      s.window.showSaveFilePicker=()=>assert.fail('Apple WeChat must use the share sheet');
+      s.navigator.canShare=({files})=>files[0].type==='text/plain';
+      s.navigator.share=async({files})=>shared.push(...files);
+      await s.get('new-book').onclick();await s.get('export-book').onclick();
+      assert(!s.get('save-download').classList.contains('hidden'));assert(s.get('copy-book-data').classList.contains('hidden'));
+      await s.get('save-download').onclick();assert.equal(shared.length,1);assert.equal(shared[0].name,'测试本.itbook.txt');
+      assert.equal(JSON.parse(await shared[0].text()).seed,'fixture');assert.equal(s.downloads.length,0);
+    }
+  });
 
   const html=source;
   assert(!/准备本机下载附件|选择文件夹保存|系统浏览器中打开/.test(html));assert(!html.includes('转译'));assert(/id="encode"[^>]*>信息加密<\/button>/.test(html));assert(/id="decode"[^>]*>密文翻译<\/button>/.test(html));
