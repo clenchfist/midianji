@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>微信文件分享诊断</title>
+  <link rel="stylesheet" href="ios-share-check.css">
+  <script src="ios-share-check.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>微信文件分享诊断</h1>
+    <p>在 iPhone 的微信里打开本页，先点「普通 TXT」，再在分享菜单选择微信的「转发给朋友」。如果好友列表能正常停留，可取消测试。若退出，重新打开本页测试其他按钮</p>
+    <p>三个测试文件内容相同，只改文件名。本页使用示例数据</p>
+    <div class="options">
+      <button type="button" data-name="book.txt">普通 TXT <small>book.txt</small></button>
+      <button type="button" data-name="测试密码本.txt">中文 TXT <small>测试密码本.txt</small></button>
+      <button type="button" data-name="测试密码本.itbook.txt">原格式 <small>测试密码本.itbook.txt</small></button>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>
