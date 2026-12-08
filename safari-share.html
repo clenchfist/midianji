@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>在 Safari 分享密码本</title>
+  <link rel="stylesheet" href="ios-share-check.css">
+  <script src="safari-share.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>分享密码本</h1>
+    <p id="status" role="status">正在检查分享请求</p>
+    <div class="options">
+      <button hidden type="button" id="read-book">读取本次密码本</button>
+      <input hidden type="text" id="paste-book" aria-label="粘贴本次分享内容" placeholder="长按这里并选择粘贴" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button hidden type="button" id="share-book">分享文件</button>
+    </div>
+  </main>
+</body>
+</html>

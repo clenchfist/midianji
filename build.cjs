@@ -57,10 +57,10 @@ fs.writeFileSync(path.join(out,'index.html'),html);fs.writeFileSync(path.join(ou
 for(const icon of icons)fs.copyFileSync(path.join(root,icon),path.join(out,icon));
 console.log(JSON.stringify({built:'dist',version,files:fs.readdirSync(out).length}));
 }
-const shareCheck=['ios-share-check.html','ios-share-check.css','ios-share-check.js'];
-build('source.html',path.join(root,'dist'),'密电机',['2','lite',...shareCheck]);
+const sharePages=['ios-share-check.html','ios-share-check.css','ios-share-check.js','safari-share.html','safari-share.js'];
+build('source.html',path.join(root,'dist'),'密电机',['2','lite',...sharePages]);
 build('source2.html',path.join(root,'dist/lite'),'密电机 Lite');
-for(const file of shareCheck)fs.copyFileSync(path.join(root,file),path.join(root,'dist',file));
+for(const file of sharePages)fs.copyFileSync(path.join(root,file),path.join(root,'dist',file));
 // Retire the old entry and its offline worker without touching saved keybooks.
 const retired=path.join(root,'dist/2');
 fs.mkdirSync(retired,{recursive:true});
