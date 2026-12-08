@@ -60,7 +60,7 @@ function enableSystemSave(s,options={}){
 async function preparePortable(s,name='手机测试本'){s.get('new-book').onclick();s.get('portable-name').value=name;await s.get('portable-prepare').onclick();}
 let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
 (async()=>{
-  await test('startup never automatically selects or persists a keybook',async()=>{const s=setup();await tick();assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.calls.length,0);assert(s.get('book-select').disabled);});
+  await test('startup never automatically selects or persists a keybook',async()=>{const s=setup();await tick();assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');assert.equal(s.calls.length,0);assert(s.get('book-select').disabled);assert(s.get('export-book').classList.contains('hidden'));});
   await test('picker opens before key generation; cancellation generates and saves nothing',async()=>{
     const s=setup(),pending=deferred();s.window.showSaveFilePicker=()=>{s.calls.push(['picker']);return pending.promise;};const action=s.get('new-book').onclick();assert.deepEqual(s.calls,[['picker']]);assert(s.get('encode').disabled);assert(s.get('input').readOnly);
     pending.reject(Object.assign(Error('cancel'),{name:'AbortError'}));await action;assert.deepEqual(s.calls,[['picker']]);assert.equal(s.downloads.length,0);assert.equal(s.get('status').textContent,'');
@@ -189,19 +189,26 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
       const s=setup(options),shared=enableSystemSave(s,{textOnly:true});
       s.window.showSaveFilePicker=()=>assert.fail('Apple WeChat must use the share sheet');
       await preparePortable(s,'苹果测试本');
-      assert(!s.get('portable-share').classList.contains('hidden'));assert(s.get('portable-copy-wechat').classList.contains('hidden'));
+      assert(!s.get('portable-share').classList.contains('hidden'));assert(!s.get('portable-copy-wechat').classList.contains('hidden'));
       await s.get('portable-share').onclick();assert.equal(shared.length,1);
       assert.equal(shared[0].name,'苹果测试本.itbook.txt');assert.equal(JSON.parse(await shared[0].text()).name,'苹果测试本');
       assert.equal(s.downloads.length,0);assert.equal(s.storage.size,0);
       assert.equal(s.get('book-selected-name').textContent,'尚未选择密码本');
       s.get('portable-file').files=[shared[0]];await s.get('portable-file').onchange();
       assert.equal(s.get('book-selected-name').textContent,'苹果测试本');
+      s.get('export-book').onclick();assert(s.get('portable-dialog').open);
+      s.navigator.share=async()=>{throw Error('Share failed');};
+      await s.get('portable-share').onclick();assert.match(s.get('portable-state').textContent,/未完成/);
+      assert(s.get('portable-verify').classList.contains('hidden'));
+      await s.get('portable-copy-wechat').onclick();
+      const copied=s.calls.find(c=>c[0]==='copy')[1];assert.deepEqual(JSON.parse(copied),JSON.parse(await shared[0].text()));
+      s.get('portable-cancel').onclick();assert.equal(s.storage.size,0);
     }
   });
   await test('iPad desktop mode shares a recognized text file and Safari Mac exposes location settings',async()=>{
     const agent='Mozilla/5.0 (Macintosh) Version/27.1 Safari/605.1.15';
     const ipad=setup({userAgent:agent,platform:'MacIntel',maxTouchPoints:5}),shared=enableSystemSave(ipad);
-    await preparePortable(ipad);assert.match(ipad.get('portable-download-location').textContent,/我的 iPhone／iPad/);
+    await preparePortable(ipad);assert(!ipad.get('portable-copy-wechat').classList.contains('hidden'));
     await ipad.get('portable-share').onclick();assert.equal(shared[0].name,'手机测试本.itbook.txt');assert.equal(shared[0].type,'text/plain');
     const mac=setup({userAgent:agent,platform:'MacIntel',maxTouchPoints:0});enableSystemSave(mac);await preparePortable(mac);
     assert(mac.get('portable-dialog').open);assert.match(mac.get('portable-download-location').textContent,/每次下载时询问/);
@@ -239,7 +246,7 @@ let passed=0;async function test(name,fn){await fn();passed++;console.log('PASS 
   await test('denied browser storage access never blocks manual import or encryption',async()=>{const s=setup({storageDenied:true});await importBook(s);s.get('input').value='文字';await s.get('encode').onclick();assert.equal(s.get('status').textContent,'加密完成');});
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,'DOM IDs must be unique');
   assert(!/localStorage\.setItem|sessionStorage|indexedDB|fetch\(/.test(script));assert(!/on?scroll|requestAnimationFrame|setInterval/.test(script));
-  assert(!/准备本机下载附件|选择文件夹保存|系统浏览器中打开/.test(html));assert(!html.includes('placeholder='));assert(!html.includes('export-book'));assert(!html.includes('转译'));assert(!html.includes('。'));
+  assert(!/准备本机下载附件|选择文件夹保存|系统浏览器中打开/.test(html));assert(!html.includes('placeholder='));assert(!html.includes('转译'));assert(!html.includes('。'));
   assert.match(html,/font-family:"SimSun","宋体","Songti SC"/);assert.match(html,/line-height:21px/);assert.match(html,/padding:3px 8px/);
   console.log(JSON.stringify({passed,sessionOnly:true,noAutomaticBookDownload:true,mobileRequiresSavedFileVerification:true,legacyClearedOnlyAfterVerification:true}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

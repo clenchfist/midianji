@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="密电机 Lite，精简字母数字密文，密码本保存在当前浏览器">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/STZxM+Q4hVwcEEQPqGvKXHboDdaaE0o9HLdHwU3wHc=' 'sha256-OcmV2o6h+3+uq9MJdTrqrfelPAF4HeHiCdkf9/Jv3yc=' 'sha256-tKWk8v7X64OXOwQAnw0WmLnSmSZ8+jNrDtk5viYQV84='; style-src 'sha256-x0nSjAmajLFVjIfQWq6WKV0wGtGshtqEmKxWZgVe7YI='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/STZxM+Q4hVwcEEQPqGvKXHboDdaaE0o9HLdHwU3wHc=' 'sha256-paEuuItcwoMF9qJBSjLKXnUtGv6jAYbmtbkpMh9XAsw=' 'sha256-tKWk8v7X64OXOwQAnw0WmLnSmSZ8+jNrDtk5viYQV84='; style-src 'sha256-x0nSjAmajLFVjIfQWq6WKV0wGtGshtqEmKxWZgVe7YI='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer">
 <title>密电机 Lite</title><style>:root{color-scheme:light;--ink:#2b3844;--muted:#707d89;--line:#d3dae1;--accent:#506982;font-family:"SimSun","宋体","Songti SC",STSong,serif;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;background:#f2f4f6;color:var(--ink);font-size:15px;line-height:1.5}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.43}button,input,textarea,summary{outline-offset:3px}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #7992a9}.hidden{display:none!important}
 .app{width:min(100%,1368px);height:100dvh;min-height:520px;margin:0 auto;padding:12px 24px 8px;display:flex;flex-direction:column;gap:12px}.header{display:flex;align-items:center;flex:none;height:30px}.identity{display:flex;align-items:center;gap:14px}.app-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:#587088;background:#dfe7ef;font-size:24px;line-height:1}h1{font-size:21px;font-weight:600;margin:0}.credentials{flex:none;background:#f1efeb;border:1px solid #d8d1c7;border-radius:10px;padding:8px 16px 12px}.credential-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}.field-heading{font-size:17px;font-weight:600;color:#43596f}.book-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}.book-picker{position:relative;flex:0 1 auto;width:280px;max-width:100%;min-width:0}.book-select{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:34px;padding:3px 12px;border:1px solid #bccaD8;background:#fbfcfe;border-radius:6px;color:var(--ink);font-size:15px;text-align:left}.book-select #book-selected-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.book-caret{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;color:#677a8c;line-height:0}.book-caret svg{display:block;width:18px;height:18px}.book-select[aria-expanded=true] .book-caret{transform:rotate(180deg)}.book-list{position:absolute;z-index:20;top:calc(100% + 5px);left:0;width:max(100%,280px);max-width:calc(100vw - 64px);max-height:260px;overflow:auto;border:1px solid #bccad8;background:#fff;border-radius:7px;padding:5px;box-shadow:0 6px 20px #27303e18}.book-item{display:flex;align-items:center;gap:8px;border-radius:4px;padding:3px 5px}.book-item:hover{background:#f5f7fa}.book-item.is-current{background:#edf2f8}.book-choice{flex:1;min-width:0;background:transparent;border:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 5px;font-size:15px;color:var(--ink)}.book-remove{flex-shrink:0;border:1px solid #a5635c;border-radius:4px;background:#a5635c;color:#fff;padding:3px 9px;font-size:14px}.book-remove:hover{background:#8f514a}.book-actions{display:flex;gap:8px;flex:none}.book-actions .button{height:34px;padding:3px 12px}.book-actions #new-book{width:144px;background:#506982;border-color:#506982;color:#fff}.book-actions #import-book{width:116px;background:#e2ece6;border-color:#c1d3c9;color:#3f5d4d}.book-actions #rename-book{width:88px;background:#e9e5ef;border-color:#d3c9de;color:#665778}
@@ -568,23 +568,24 @@ const InformationTranslator=(()=>{
     pendingFile=data;$('save-title').textContent=data.title;$('save-name').value=data.name;
     const canShare=!!fileForSystemShare(data,data.name),isBook=data.extension==='.itbook';
     const wechatExport=copyInWechat&&isBook,directDownload=localDownloadOnly&&isBook&&!wechatExport;
+    const appleExport=isBook&&(appleMobile||appleWechat),copyOnly=wechatExport||(isBook&&appleWechat&&!canShare);
     data.useShare=canShare&&isBook&&(appleMobile||appleWechat);
     $('share-file').classList.toggle('hidden',!canShare||data.useShare);
-    $('copy-book-data').classList.toggle('hidden',!wechatExport);
-    $('copy-book-data').classList.toggle('primary',wechatExport);
-    $('copy-book-data').textContent=wechatExport?'复制密码本':'复制密码本内容';
-    $('save-download').classList.toggle('hidden',directDownload||wechatExport);
-    $('cancel-save').textContent=wechatExport?'关闭':'取消';
-    $('save-name').classList.toggle('hidden',wechatExport);$('save-name-label').classList.toggle('hidden',wechatExport);
-    $('save-download').textContent=isBook?'保存密码本':'下载文件';
-    $('save-description').textContent=wechatExport?'可复制到微信聊天或文件传输助手，接收方在「导入密码本」中选「粘贴导入」，请仅发给信任的人':
-      isBook&&appleWechat&&canShare?'可从系统菜单选微信好友，也可选「存储到文件」':
+    $('copy-book-data').classList.toggle('hidden',!wechatExport&&!appleExport);
+    $('copy-book-data').classList.toggle('primary',copyOnly);
+    $('copy-book-data').textContent=wechatExport||appleExport?'复制密码本':'复制密码本内容';
+    $('save-download').classList.toggle('hidden',directDownload||copyOnly);
+    $('cancel-save').textContent=wechatExport||appleExport?'关闭':'取消';
+    $('save-name').classList.toggle('hidden',copyOnly);$('save-name-label').classList.toggle('hidden',copyOnly);
+    $('save-download').textContent=appleExport?'导出为文件':isBook?'保存密码本':'下载文件';
+    $('save-description').textContent=copyOnly?'可复制到微信聊天或文件传输助手，接收方在「导入密码本」中选「粘贴导入」，请仅发给信任的人':
+      isBook&&appleWechat?'若直接选微信闪退，可先「存储到文件」，再从微信聊天选择文件发送':
       isBook&&macSafari?'在 Safari → 设置 → 通用，将「文件下载位置」设为「每次下载时询问」或选定文件夹':
       isBook&&appleMobile?'通过系统菜单选「存储到文件」可选择文件夹；下载目录可在 Safari 设置里调整':
       data.useShare?'保存时，请在系统菜单中选择本机文件保存入口':'保存位置由浏览器的下载设置决定';
     if(directDownload)prepareBookDownload(data);
     openDialog('save-dialog');
-    if(!directDownload&&!wechatExport){$('save-name').focus();$('save-name').select();}
+    if(!directDownload&&!copyOnly){$('save-name').focus();$('save-name').select();}
     else $('cancel-save').focus();
   }
   $('cancel-save').onclick=()=>{if(!savingFile)closeDialog('save-dialog');};
@@ -597,20 +598,22 @@ const InformationTranslator=(()=>{
   $('copy-book-data').onclick=async()=>{
     const data=pendingFile;
     if(data?.extension!=='.itbook'||savingFile)return;
-    const text=copyInWechat?JSON.stringify(JSON.parse(data.text)):data.text;
-    const copiedNote=copyInWechat?'已复制，请到微信聊天或文件传输助手粘贴':'已复制，可粘贴到本机文本编辑器保存为 .itbook.txt，避免发到聊天';
+    const copyForChat=copyInWechat||appleMobile||appleWechat;
+    const text=copyForChat?JSON.stringify(JSON.parse(data.text)):data.text;
+    const copiedNote=copyForChat?'已复制密码本，可通过「导入密码本」粘贴导入':'已复制，可粘贴到本机文本编辑器保存为 .itbook.txt，避免发到聊天';
     try{
       await navigator.clipboard.writeText(text);
       if(pendingFile===data)$('save-description').textContent=copiedNote;
     }catch{
       if(pendingFile!==data)return;
       const field=$('export-book-data');field.value=text;field.classList.remove('hidden');field.focus();field.select();
-      $('save-description').textContent=copyInWechat?'请长按复制完整内容，再到微信聊天或文件传输助手粘贴':'浏览器不允许直接复制，请长按密码本内容并选择复制';
+      $('save-description').textContent='请长按复制完整内容';
     }
   };
   $('save-download').onclick=()=>{
     if(!pendingFile||savingFile)return;
     if(localDownloadOnly&&pendingFile.extension==='.itbook')return;
+    if(appleWechat&&pendingFile.extension==='.itbook'&&!pendingFile.useShare)return;
     let name;
     try{name=saveFilename();}catch(error){$('save-description').textContent=error.message;return;}
     try{
@@ -632,24 +635,32 @@ const InformationTranslator=(()=>{
   };
   $('share-file').onclick=async()=>{
     if(!pendingFile||savingFile)return;
-    let file;try{file=fileForSystemShare(pendingFile,saveFilename());}catch(error){$('save-description').textContent=error.message;return;}
-    if(!file){pendingFile.useShare=false;$('save-description').textContent='系统保存不可用，请再点一次保存';return;}
+    const data=pendingFile,appleWechatBook=appleWechat&&data.extension==='.itbook';
+    let file;try{file=fileForSystemShare(data,saveFilename());}catch(error){$('save-description').textContent=error.message;return;}
+    if(!file){
+      data.useShare=false;
+      if(appleWechatBook){$('save-download').classList.add('hidden');$('save-description').textContent='系统分享不可用，请选择「复制密码本」';}
+      else $('save-description').textContent='系统保存不可用，请再点一次保存';
+      return;
+    }
     savingFile=true;$('share-file').disabled=true;$('save-download').disabled=true;buttons();
     try{
-      const data=pendingFile;
       await navigator.share({files:[file]});
-      if(pendingFile===data){closeDialog('save-dialog');status(appleWechat&&data.extension==='.itbook'?'已交给系统处理，请在微信或文件中确认':'已交给系统处理，请确认文件已保存');}
+      if(pendingFile===data){closeDialog('save-dialog');status(appleWechatBook?'已交给系统处理，请确认文件已保存或发送':'已交给系统处理，请确认文件已保存');}
     }
     catch(error){
-      if(pendingFile&&error&&error.name!=='AbortError'){
-        pendingFile.useShare=false;
-        $('save-description').textContent='系统保存不可用，请再点一次「保存密码本」';
+      if(pendingFile===data&&error&&error.name!=='AbortError'){
+        if(appleWechatBook){$('save-description').textContent='文件分享未完成，可重试或选择「复制密码本」';}
+        else{
+          data.useShare=false;
+          $('save-description').textContent='系统保存不可用，请再点一次保存';
+        }
       }
     }
     finally{savingFile=false;$('share-file').disabled=false;$('save-download').disabled=false;buttons();}
   };
   async function saveFile(data){
-    if(localDownloadOnly||appleWechat||typeof window.showSaveFilePicker!=='function'){openFileSave(data);return;}
+    if(localDownloadOnly||appleWechat||(appleMobile&&data.extension==='.itbook')||typeof window.showSaveFilePicker!=='function'){openFileSave(data);return;}
     savingFile=true;buttons();let stream,handle,selected=false;
     try{
       // Open directly from the click so the browser retains user activation.

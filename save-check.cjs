@@ -180,9 +180,15 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
       s.navigator.canShare=({files})=>files[0].type==='text/plain';
       s.navigator.share=async({files})=>shared.push(...files);
       await s.get('new-book').onclick();await s.get('export-book').onclick();
-      assert(!s.get('save-download').classList.contains('hidden'));assert(s.get('copy-book-data').classList.contains('hidden'));
+      assert(!s.get('save-download').classList.contains('hidden'));assert(!s.get('copy-book-data').classList.contains('hidden'));
+      const send=s.navigator.share;
+      s.navigator.share=async()=>{throw Error('Share failed');};
+      await s.get('save-download').onclick();assert.match(s.get('save-description').textContent,/未完成/);
+      await s.get('copy-book-data').onclick();assert.equal(s.writes.length,1);
+      s.navigator.share=send;
       await s.get('save-download').onclick();assert.equal(shared.length,1);assert.equal(shared[0].name,'测试本.itbook.txt');
       assert.equal(JSON.parse(await shared[0].text()).seed,'fixture');assert.equal(s.downloads.length,0);
+      assert.deepEqual(JSON.parse(s.writes[0]),JSON.parse(await shared[0].text()));
     }
   });
 
