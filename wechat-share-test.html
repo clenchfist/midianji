@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>微信转发对照测试</title>
+  <link rel="stylesheet" href="ios-share-check.css">
+  <script src="wechat-share-test.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>微信转发对照测试</h1>
+    <p>请在 iPhone 的微信里打开本页。每项选择微信的「转发给朋友」，看能否停在好友列表。无需发送，本页只使用示例数据</p>
+    <div class="options">
+      <button id="share-pdf" type="button" disabled>A · 分享 PDF 附件<small>从网页直接唤起分享菜单</small></button>
+      <a href="wechat-share-sample.pdf">B · 打开 PDF 后转发<small>从文件预览的菜单选择转发</small></a>
+      <button id="share-text" type="button">C · 分享文字<small>检查好友列表是否也会退出</small></button>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

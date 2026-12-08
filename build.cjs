@@ -57,10 +57,30 @@ fs.writeFileSync(path.join(out,'index.html'),html);fs.writeFileSync(path.join(ou
 for(const icon of icons)fs.copyFileSync(path.join(root,icon),path.join(out,icon));
 console.log(JSON.stringify({built:'dist',version,files:fs.readdirSync(out).length}));
 }
-const shareCheck=['ios-share-check.html','ios-share-check.css','ios-share-check.js'];
+const sharePdf='wechat-share-sample.pdf';
+const shareCheck=['ios-share-check.html','ios-share-check.css','ios-share-check.js','wechat-share-test.html','wechat-share-test.js',sharePdf];
 build('source.html',path.join(root,'dist'),'密电机',['2','lite',...shareCheck]);
 build('source2.html',path.join(root,'dist/lite'),'密电机 Lite');
-for(const file of shareCheck)fs.copyFileSync(path.join(root,file),path.join(root,'dist',file));
+for(const file of shareCheck){if(file!==sharePdf)fs.copyFileSync(path.join(root,file),path.join(root,'dist',file));}
+const testText='BT /F1 16 Tf 48 742 Td (Midianji: sample file for WeChat share testing) Tj ET\n';
+const pdfObjects=[
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  '<< /Length '+Buffer.byteLength(testText)+' >>\nstream\n'+testText+'endstream'
+];
+let pdf='%PDF-1.4\n';
+const offsets=pdfObjects.map((body,index)=>{
+  const offset=Buffer.byteLength(pdf);
+  pdf+=(index+1)+' 0 obj\n'+body+'\nendobj\n';
+  return offset;
+});
+const xref=Buffer.byteLength(pdf);
+pdf+='xref\n0 '+(offsets.length+1)+'\n0000000000 65535 f \n';
+for(const offset of offsets)pdf+=String(offset).padStart(10,'0')+' 00000 n \n';
+pdf+='trailer\n<< /Size '+(offsets.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+fs.writeFileSync(path.join(root,'dist',sharePdf),pdf);
 // Retire the old entry and its offline worker without touching saved keybooks.
 const retired=path.join(root,'dist/2');
 fs.mkdirSync(retired,{recursive:true});

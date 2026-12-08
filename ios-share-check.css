@@ -4,7 +4,7 @@ main { max-width: 30rem; margin: 0 auto; padding: 1.25rem; }
 h1 { font-size: 1.3rem; margin: 0 0 0.75rem; }
 p { margin: 0 0 0.85rem; }
 .options { display: grid; gap: 0.55rem; }
-button { padding: 0.55rem 0.7rem; text-align: left; font: inherit; border: 1px solid #b6c6d2; border-radius: 0.4rem; color: inherit; background: #fff; }
+.options > button, .options > a { padding: 0.55rem 0.7rem; text-align: left; font: inherit; border: 1px solid #b6c6d2; border-radius: 0.4rem; color: inherit; background: #fff; text-decoration: none; }
 button:disabled { opacity: 0.6; }
 small { display: block; color: #536575; }
 #status { margin-top: 0.85rem; }
